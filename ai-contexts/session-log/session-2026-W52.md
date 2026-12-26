@@ -184,3 +184,34 @@
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - ติดตาม breaking changes ของ `@mantine/data-grid` และ `@mantine/*` เมื่ออัปเกรดจาก `10.0.0-alpha.1` เป็น beta/stable
 - หยุด container ทดสอบเมื่อเลิกใช้งานด้วย `docker rm -f theme-benthic`
+
+
+---
+
+## 2026-12-27 — ปรับ `Sidebar Mode` เป็น `Menu Type` 6 โหมด (`Static`, `Overlay`, `Slim`, `Slim+`, `Horizontal`, `Inline`) ใน `@nack/theme-benthic`
+
+### ขอบเขตและเป้าหมาย
+- เปลี่ยนส่วน `Sidebar Mode` ใน `AppConfig` เป็น **`Menu Type`** และขยายจาก 3 โหมดเป็น 6 โหมด (`static`, `overlay`, `slim`, `slim-plus`, `horizontal`, `inline`)
+- เพิ่มคอมโพเนนต์ `AppHorizontalMenu` สำหรับโหมด `Horizontal` (แถบเมนูแนวนอนใต้ Topbar) และ `Inline` (แถบเมนูแนวนอนฝังใน Topbar พร้อมเส้นขีดล่าง active)
+- ปรับแก้ SonarQube diagnostics (`typescript:S6479`, `typescript:S7755`, `sonarjs/cognitive-complexity`, `sonarjs/no-nested-conditional`) และทดสอบหน้าจอจริงผ่าน `pnpm dev:showcase`
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **ชุด Menu Type ทั้ง 6 แบบ**: `Static`, `Overlay`, `Slim` (เปลี่ยนชื่อจาก `Mini Rail`), `Slim+` (แสดง icon บน + ชื่อล่าง พร้อม flyout submenu), `Horizontal` (เมนูแนวนอนใต้ Topbar สูง 44px บน desktop `lg+`), และ `Inline` (เมนูแนวนอนแถวเดียวใน Topbar พร้อม active bottom indicator)
+- **Type & Persistence**: เปลี่ยน `MenuMode` เป็น `'static' | 'overlay' | 'slim' | 'slim-plus' | 'horizontal' | 'inline'` และ auto-map ค่า `'mini'` เดิมจาก `localStorage` เป็น `'slim'` ใน `layoutcontext.tsx`
+- **การเรนเดอร์ `menuModel` ในโหมดแนวนอน**: แสดงระดับ Root Group เป็นแถบแนวนอน — รายการที่มี `items` เปิด Dropdown (รองรับ `Menu.Sub` ซ้อนหลายระดับ) ส่วนรายการที่มี `to` โดยตรงคลิกนำทางได้ทันที และรองรับ flat root items ในทุกโหมดรวมถึง `AppSpotlight`
+- **การตรวจรับและบันทึก**: ผู้ใช้ทดสอบหน้าจอจริงผ่าน `pnpm dev:showcase` (`http://localhost:3001`) และยืนยันผ่าน พร้อมอนุมัติปิด dev server, บันทึก Session Log (`session-2026-W52.md`) และ commit
+
+### ไฟล์ที่สร้างและแก้ไข
+- **Theme Package (`packages/theme`)**:
+  - สร้างใหม่: `src/layout/AppHorizontalMenu.tsx`, `src/layout/menu-utils.ts`
+  - แก้ไข: `src/types/layout.ts`, `src/layout/context/layoutcontext.tsx`, `src/layout/AppConfig.tsx`, `src/layout/layout.tsx`, `src/layout/AppTopbar.tsx`, `src/layout/AppSidebar.tsx`, `src/layout/AppMenu.tsx`, `src/layout/AppMenuitem.tsx`, `src/layout/AppSpotlight.tsx`, `src/index.ts`, `src/styles/theme.css`, `src/__tests__/layout.test.tsx`, `src/__tests__/provider.test.tsx`, `README.md`
+- **Monorepo Docs & Context**: `README.md`, `ai-contexts/project-ui-context.md`, `ai-contexts/project-plan.md`, `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Unit Tests (`pnpm test`)**: ผ่าน **4/4 files, 17/17 tests** (เพิ่มเคส `Slim`, `Slim+`, `Horizontal`, `Inline` และ migration `'mini'` → `'slim'`)
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง `@nack/theme-benthic` (`tsc --noEmit && eslint .`) และ `@nack/showcase` (`eslint .`) รวมถึงแก้ `typescript:S6479` (stable keys ผ่าน `toKeyedMenuItems`) และ `typescript:S7755` (`.at(-1)`)
+- **Theme & Showcase Build (`pnpm build:theme`, `pnpm build`)**: ผ่านสมบูรณ์ (ESM/CJS/DTS + CSS และ Next.js 36/36 routes)
+- **User Runtime Check**: ผู้ใช้ทดสอบผ่าน `pnpm dev:showcase` (`http://localhost:3001`) และยืนยันผ่าน (formal `Browser MCP` audit ยังเป็น `NOT_VERIFIED`)
+
+### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
+- หากต้องการอัปเดตข้อความตัวอย่างในหน้า Showcase (`/landing`, `/uikit/panel`, `/documentation`) จาก "3 sidebar modes" เป็น "6 menu types" สามารถทำเพิ่มในรอบถัดไปได้

@@ -26,7 +26,25 @@ import type {
   LayoutConfig,
   LayoutContextProps,
   LayoutState,
+  MenuMode,
 } from '@/types/layout';
+
+const VALID_MENU_MODES: readonly MenuMode[] = [
+  'static',
+  'overlay',
+  'slim',
+  'slim-plus',
+  'horizontal',
+  'inline',
+];
+
+function normalizeMenuMode(value: unknown, fallback: MenuMode): MenuMode {
+  if (value === 'mini') return 'slim';
+  if (typeof value === 'string' && VALID_MENU_MODES.includes(value as MenuMode)) {
+    return value as MenuMode;
+  }
+  return fallback;
+}
 
 const DEFAULT_STORAGE_KEY = 'benthic-layout-config';
 const COLOR_SCHEME_STORAGE_KEY = 'benthic-color-scheme';
@@ -62,9 +80,7 @@ function readStoredConfig(storageKey: string, fallback: LayoutConfig): LayoutCon
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<LayoutConfig>;
     return {
-      menuMode: parsed.menuMode === 'overlay' || parsed.menuMode === 'mini' || parsed.menuMode === 'static'
-        ? parsed.menuMode
-        : fallback.menuMode,
+      menuMode: normalizeMenuMode(parsed.menuMode, fallback.menuMode),
       colorScheme: parsed.colorScheme === 'dark' || parsed.colorScheme === 'auto' || parsed.colorScheme === 'light'
         ? parsed.colorScheme
         : fallback.colorScheme,
@@ -162,6 +178,10 @@ const LayoutBridge = ({
 
     if (layoutConfig.menuMode === 'overlay') {
       setLayoutState((prev) => ({ ...prev, overlayMenuActive: !prev.overlayMenuActive }));
+      return;
+    }
+
+    if (layoutConfig.menuMode === 'horizontal' || layoutConfig.menuMode === 'inline') {
       return;
     }
 

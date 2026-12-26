@@ -4,6 +4,10 @@ export { useRouting } from './routing/RoutingContext';
 // Layout Shell & Providers
 export { default as Layout } from './layout/layout';
 export { default as AppTopbar } from './layout/AppTopbar';
+export {
+  default as AppHorizontalMenu,
+  type AppHorizontalMenuProps,
+} from './layout/AppHorizontalMenu';
 export { default as AppSidebar, type AppSidebarProps } from './layout/AppSidebar';
 export { default as AppMenu, type AppMenuProps } from './layout/AppMenu';
 export { default as AppMenuitem } from './layout/AppMenuitem';
@@ -40,6 +44,7 @@ export type {
   ChildContainerProps,
   ColorScheme,
   CommandProps,
+  HorizontalMenuVariant,
   LayoutConfig,
   LayoutContextProps,
   LayoutProps,
@@ -47,6 +52,7 @@ export type {
   MenuContextProps,
   MenuMode,
   MenuModel,
+  SidebarVariant,
   ThemePreset,
   TopbarStyle,
 } from './types/layout';

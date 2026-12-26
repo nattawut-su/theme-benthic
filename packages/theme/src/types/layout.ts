@@ -11,7 +11,9 @@ export interface ChildContainerProps {
 
 export type ThemePreset = 'benthic' | 'teal' | 'indigo' | 'green' | 'orange' | 'pink';
 export type ColorScheme = 'light' | 'dark' | 'auto';
-export type MenuMode = 'static' | 'overlay' | 'mini';
+export type MenuMode = 'static' | 'overlay' | 'slim' | 'slim-plus' | 'horizontal' | 'inline';
+export type SidebarVariant = 'full' | 'slim' | 'slim-plus';
+export type HorizontalMenuVariant = 'horizontal' | 'inline';
 export type TopbarStyle = 'brand' | 'surface';
 export type BenthicRadius = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
@@ -56,6 +58,7 @@ export interface AppTopbarProps {
   brandLogo?: ReactNode;
   topbarActions?: ReactNode;
   userMenu?: ReactNode;
+  inlineMenu?: ReactNode;
   enableSpotlight?: boolean;
   showColorSchemeToggle?: boolean;
   showConfigButton?: boolean;
@@ -93,7 +96,7 @@ export interface AppMenuItemProps {
   parentKey?: string;
   index?: number;
   root?: boolean;
-  mini?: boolean;
+  variant?: SidebarVariant;
   onNavigate?: () => void;
 }
 

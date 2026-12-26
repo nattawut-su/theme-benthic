@@ -26,6 +26,200 @@ import type {
 } from '@/types/layout';
 
 const SCALES = [12, 13, 14, 15, 16] as const;
+const MIN_SCALE = SCALES[0];
+const MAX_SCALE = SCALES.at(-1) ?? 16;
+
+const MENU_TYPES: readonly { value: MenuMode; label: string }[] = [
+  { value: 'static', label: 'Static' },
+  { value: 'overlay', label: 'Overlay' },
+  { value: 'slim', label: 'Slim' },
+  { value: 'slim-plus', label: 'Slim+' },
+  { value: 'horizontal', label: 'Horizontal' },
+  { value: 'inline', label: 'Inline' },
+];
+
+const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) => {
+  const accent = active ? 'var(--mantine-primary-color-filled)' : 'var(--mantine-color-dimmed)';
+  const muted = 'var(--mantine-color-default-hover)';
+  let previewSidebarWidth = 5;
+  if (mode === 'static') {
+    previewSidebarWidth = 11;
+  } else if (mode === 'slim-plus') {
+    previewSidebarWidth = 8;
+  }
+
+  return (
+    <Box
+      component="span"
+      aria-hidden="true"
+      style={{
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        width: 38,
+        height: 28,
+        flexShrink: 0,
+        overflow: 'hidden',
+        borderRadius: 4,
+        border: '1px solid var(--mantine-color-default-border)',
+        backgroundColor: 'var(--mantine-color-body)',
+      }}
+    >
+      {/* Topbar */}
+      <Box
+        component="span"
+        style={{
+          height: mode === 'inline' ? 9 : 6,
+          width: '100%',
+          backgroundColor: mode === 'inline' ? muted : accent,
+          opacity: mode === 'inline' ? 1 : 0.85,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 2,
+          paddingInline: 3,
+          borderBottom: mode === 'inline' ? '1px solid var(--mantine-color-default-border)' : undefined,
+        }}
+      >
+        {mode === 'inline' && (
+          <>
+            <Box component="span" style={{ width: 5, height: 4, borderRadius: 1, backgroundColor: accent }} />
+            <Box
+              component="span"
+              style={{
+                width: 6,
+                height: 2,
+                borderRadius: 1,
+                backgroundColor: accent,
+                boxShadow: `0 3px 0 ${accent}`,
+              }}
+            />
+            <Box
+              component="span"
+              style={{ width: 5, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
+            />
+            <Box
+              component="span"
+              style={{ width: 5, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
+            />
+          </>
+        )}
+      </Box>
+
+      {/* Horizontal sub-bar under topbar */}
+      {mode === 'horizontal' && (
+        <Box
+          component="span"
+          style={{
+            height: 5,
+            width: '100%',
+            backgroundColor: muted,
+            borderBottom: '1px solid var(--mantine-color-default-border)',
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+            paddingInline: 3,
+          }}
+        >
+          <Box component="span" style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: accent }} />
+          <Box
+            component="span"
+            style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
+          />
+          <Box
+            component="span"
+            style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
+          />
+        </Box>
+      )}
+
+      {/* Body area */}
+      <Box component="span" style={{ position: 'relative', display: 'flex', flex: 1, gap: 2, padding: 2 }}>
+        {(mode === 'static' || mode === 'slim' || mode === 'slim-plus') && (
+          <Box
+            component="span"
+            style={{
+              width: previewSidebarWidth,
+              borderRadius: 2,
+              backgroundColor: muted,
+              padding: 1.5,
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: mode === 'static' ? 'stretch' : 'center',
+              gap: 2,
+            }}
+          >
+            <Box
+              component="span"
+              style={{
+                height: mode === 'slim-plus' ? 4 : 3,
+                width: mode === 'slim' ? 3 : '100%',
+                borderRadius: 1,
+                backgroundColor: accent,
+              }}
+            />
+            <Box
+              component="span"
+              style={{
+                height: mode === 'slim-plus' ? 4 : 2,
+                width: mode === 'slim' ? 3 : '100%',
+                borderRadius: 1,
+                backgroundColor: 'var(--mantine-color-dimmed)',
+                opacity: 0.4,
+              }}
+            />
+          </Box>
+        )}
+
+        {mode === 'overlay' && (
+          <Box
+            component="span"
+            style={{
+              position: 'absolute',
+              top: 1,
+              bottom: 1,
+              left: 1,
+              width: 13,
+              borderRadius: 2,
+              backgroundColor: 'var(--mantine-color-body)',
+              border: `1px solid ${accent}`,
+              padding: 2,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 2,
+              zIndex: 1,
+            }}
+          >
+            <Box component="span" style={{ height: 2.5, width: '100%', borderRadius: 1, backgroundColor: accent }} />
+            <Box
+              component="span"
+              style={{ height: 2, width: '80%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.4 }}
+            />
+          </Box>
+        )}
+
+        <Box
+          component="span"
+          style={{
+            flex: 1,
+            padding: 2,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Box
+            component="span"
+            style={{ height: 2, width: '70%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.35 }}
+          />
+          <Box
+            component="span"
+            style={{ height: 4, width: '45%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.2 }}
+          />
+        </Box>
+      </Box>
+    </Box>
+  );
+};
 
 const LayoutPreviewLogo = ({ topbarColor, primaryColor }: { topbarColor: string; primaryColor: string }) => (
   <Box
@@ -151,7 +345,7 @@ const AppConfig = ({ simple = false }: AppConfigProps) => {
               variant="default"
               size="md"
               onClick={decrementScale}
-              disabled={layoutConfig.scale <= SCALES[0]}
+              disabled={layoutConfig.scale <= MIN_SCALE}
               aria-label="Decrease scale"
             >
               <Minus size={15} />
@@ -177,7 +371,7 @@ const AppConfig = ({ simple = false }: AppConfigProps) => {
               variant="default"
               size="md"
               onClick={incrementScale}
-              disabled={layoutConfig.scale >= SCALES[SCALES.length - 1]}
+              disabled={layoutConfig.scale >= MAX_SCALE}
               aria-label="Increase scale"
             >
               <Plus size={15} />
@@ -207,19 +401,28 @@ const AppConfig = ({ simple = false }: AppConfigProps) => {
         {!simple && (
           <Box>
             <Text size="sm" fw={600} mb="xs">
-              Sidebar Mode
+              Menu Type
             </Text>
-            <SegmentedControl
-              fullWidth
-              size="xs"
-              value={layoutConfig.menuMode}
-              onChange={(value) => changeMenuMode(value as MenuMode)}
-              data={[
-                { label: 'Static', value: 'static' },
-                { label: 'Overlay', value: 'overlay' },
-                { label: 'Mini Rail', value: 'mini' },
-              ]}
-            />
+            <SimpleGrid cols={2} spacing="xs">
+              {MENU_TYPES.map((option) => {
+                const isActive = layoutConfig.menuMode === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => changeMenuMode(option.value)}
+                    className="benthic-preset-card"
+                    data-active={isActive ? 'true' : undefined}
+                    aria-pressed={isActive}
+                  >
+                    <MenuTypePreview mode={option.value} active={isActive} />
+                    <Text size="xs" fw={600} truncate>
+                      {option.label}
+                    </Text>
+                  </button>
+                );
+              })}
+            </SimpleGrid>
           </Box>
         )}
 

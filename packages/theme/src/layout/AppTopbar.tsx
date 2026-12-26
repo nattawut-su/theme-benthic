@@ -23,13 +23,16 @@ const AppTopbar = ({
   brandLogo,
   topbarActions,
   userMenu,
+  inlineMenu,
   enableSpotlight = true,
   showColorSchemeToggle = true,
   showConfigButton = true,
 }: AppTopbarProps) => {
-  const { setLayoutConfig, onMenuToggle, openConfigSidebar } = useContext(LayoutContext);
+  const { layoutConfig, setLayoutConfig, onMenuToggle, openConfigSidebar } = useContext(LayoutContext);
   const computedColorScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const isDark = computedColorScheme === 'dark';
+  const hideDesktopToggle =
+    layoutConfig.menuMode === 'horizontal' || layoutConfig.menuMode === 'inline';
 
   const toggleColorScheme = () => {
     setLayoutConfig((prev) => ({
@@ -39,8 +42,13 @@ const AppTopbar = ({
   };
 
   return (
-    <Group h="100%" px="md" justify="space-between" wrap="nowrap" className="benthic-topbar">
-      <Group gap="sm" wrap="nowrap">
+    <Group h={64} px="md" justify="space-between" wrap="nowrap" gap="md" className="benthic-topbar">
+      <Group
+        gap="sm"
+        wrap="nowrap"
+        h="100%"
+        style={{ flex: inlineMenu ? 1 : undefined, minWidth: 0 }}
+      >
         <Link
           href="/"
           style={{
@@ -49,7 +57,8 @@ const AppTopbar = ({
             gap: '0.625rem',
             textDecoration: 'none',
             color: 'inherit',
-            minWidth: 168,
+            minWidth: inlineMenu ? undefined : 168,
+            flexShrink: 0,
           }}
         >
           {brandLogo ?? (
@@ -76,20 +85,24 @@ const AppTopbar = ({
           </Text>
         </Link>
 
-        <Tooltip label="Toggle sidebar" openDelay={300}>
-          <ActionIcon
-            variant="subtle"
-            size="lg"
-            aria-label="Toggle Menu"
-            onClick={onMenuToggle}
-            className="benthic-topbar-btn"
-          >
-            <MenuIcon size={20} />
-          </ActionIcon>
-        </Tooltip>
+        <Box hiddenFrom={hideDesktopToggle ? 'lg' : undefined} style={{ flexShrink: 0 }}>
+          <Tooltip label="Toggle menu" openDelay={300}>
+            <ActionIcon
+              variant="subtle"
+              size="lg"
+              aria-label="Toggle Menu"
+              onClick={onMenuToggle}
+              className="benthic-topbar-btn"
+            >
+              <MenuIcon size={20} />
+            </ActionIcon>
+          </Tooltip>
+        </Box>
+
+        {inlineMenu}
       </Group>
 
-      <Group gap="xs" wrap="nowrap">
+      <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
         {enableSpotlight && (
           <UnstyledButton
             type="button"

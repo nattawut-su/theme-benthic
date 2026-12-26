@@ -4,7 +4,8 @@ import { Divider, Stack } from '@mantine/core';
 import { Home } from 'lucide-react';
 import AppMenuitem from './AppMenuitem';
 import { MenuProvider } from './context/menucontext';
-import type { AppMenuItem } from '@/types/layout';
+import { toKeyedMenuItems } from './menu-utils';
+import type { AppMenuItem, SidebarVariant } from '@/types/layout';
 
 const defaultMenuModel: AppMenuItem[] = [
   {
@@ -15,26 +16,27 @@ const defaultMenuModel: AppMenuItem[] = [
 
 export interface AppMenuProps {
   model?: AppMenuItem[];
-  mini?: boolean;
+  variant?: SidebarVariant;
   onNavigate?: () => void;
 }
 
-const AppMenu = ({ model, mini = false, onNavigate }: AppMenuProps) => {
+const AppMenu = ({ model, variant = 'full', onNavigate }: AppMenuProps) => {
   const items = model ?? defaultMenuModel;
+  const isCompact = variant === 'slim' || variant === 'slim-plus';
 
   return (
     <MenuProvider>
-      <Stack component="nav" aria-label="Sidebar navigation" gap={mini ? 0 : 4}>
-        {items.map((item, i) =>
+      <Stack component="nav" aria-label="Sidebar navigation" gap={isCompact ? 0 : 4}>
+        {toKeyedMenuItems(items).map(({ item, key: itemKey, order }) =>
           item.seperator ? (
-            <Divider key={`sep-${i}`} my="xs" />
+            <Divider key={itemKey} my="xs" />
           ) : (
             <AppMenuitem
-              key={`${item.label}-${i}`}
+              key={itemKey}
               item={item}
               root
-              index={i}
-              mini={mini}
+              index={order}
+              variant={variant}
               onNavigate={onNavigate}
             />
           )

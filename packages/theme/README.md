@@ -1,6 +1,6 @@
 # @nack/theme-benthic
 
-Benthic React theme package powered natively by **Mantine v10 (`^10.0.0-alpha.1` peer dependencies)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 3 sidebar modes (`static` / `overlay` / `mini` rail with flyouts), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
+Benthic React theme package powered natively by **Mantine v10 (`^10.0.0-alpha.1` peer dependencies)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 6 menu types (`static` / `overlay` / `slim` / `slim-plus` / `horizontal` / `inline`), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
 
 แพ็กเกจที่ใช้ในแอปคือ `@nack/theme-benthic` ส่วน `theme-benthic-monorepo` เป็นชื่อ workspace ภายในสำหรับพัฒนาและทดสอบ ผู้พัฒนาแพ็กเกจใช้ `pnpm pack:theme` จาก root ของ workspace เพื่อสร้างไฟล์ .tgz
 
@@ -31,7 +31,7 @@ Import Mantine UI components, hooks, notifications, modals, spotlight, charts, a
 
 | Entrypoint | Purpose |
 | --- | --- |
-| `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, Theme Presets, Routing helpers, and `cn` |
+| `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppHorizontalMenu`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, Theme Presets, Routing helpers, and `cn` |
 | `@nack/theme-benthic/next` | Next.js App Router version of `BenthicProvider` |
 | `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, and `mantineHtmlProps` (no `"use client"`) |
 | `@nack/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` (`core`, `notifications`, `spotlight`) + Benthic tokens (works with or without Tailwind) |

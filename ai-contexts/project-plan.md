@@ -20,7 +20,7 @@
 
 | หน้าจอ | ขั้นตอนการพัฒนา | สถานะและหลักฐานการตรวจรับโดยคน | ผลตรวจ / NOT_VERIFIED | อุปสรรค / ขั้นตอนถัดไป | แหล่งข้อมูล / หลักฐาน |
 |---|---|---|---|---|---|
-| Shared Layout และ `@nack/theme-benthic` | รองรับ React และ Next.js ผ่าน `/next` (ถอด custom `DataGrid` ออกแล้ว) | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | `pnpm test` ผ่าน 13/13 เคส (4 ไฟล์), `pnpm lint` และ `pnpm build:theme` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
+| Shared Layout และ `@nack/theme-benthic` | รองรับ React และ Next.js ผ่าน `/next` และขยาย `Menu Type` เป็น 6 โหมด (`static`/`overlay`/`slim`/`slim-plus`/`horizontal`/`inline`) | ผู้ใช้ทดสอบผ่าน dev server แล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | `pnpm test` ผ่าน 17/17 เคส (4 ไฟล์), `pnpm lint` และ `pnpm build:theme` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
 | React + Vite | ทดสอบไฟล์ .tgz ในแอปชั่วคราวนอก workspace ที่ไม่มี Next.js | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | TypeScript, Vite dev และ production build ผ่านก่อนรอบปรับแพ็กเกจ (ผลทดสอบล่าสุดยัง `NOT_VERIFIED`) | ยังไม่มีชุด E2E ถาวรใน repo | [ตัวอย่าง React + Vite](../packages/theme/README.md) |
 | `@nack/showcase` | ใช้ Provider จาก `/next`, ใช้ `@mantine/data-grid` โดยตรงใน `/uikit/data-grid` และ `/pages/crud`, คง `/uikit/table` เป็น Basic Mantine `Table` | ผู้ใช้ทดสอบ runtime บน Docker ผ่านแล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | Next.js build สร้าง static pages ครบ 36/36, `pnpm lint` ผ่าน 0 errors, Docker พอร์ต 3000 ตอบ HTTP 200 (`/`, `/uikit/data-grid`, `/pages/crud`) | การตรวจ Browser MCP ครบทุกหน้ายัง `NOT_VERIFIED` | `apps/showcase/app/`, `Dockerfile` |
 

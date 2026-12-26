@@ -44,25 +44,52 @@ function flattenMenuItems(
   return result;
 }
 
+function buildMenuSpotlightGroups(
+  menuModel: AppMenuItem[] | undefined,
+  navigate: (to: string) => void
+): SpotlightActionGroupData[] {
+  if (!menuModel || menuModel.length === 0) return [];
+
+  const groups: SpotlightActionGroupData[] = [];
+  const flatActions: SpotlightActionData[] = [];
+
+  for (const rootItem of menuModel) {
+    if (rootItem.visible === false || rootItem.seperator) continue;
+
+    if (rootItem.items && rootItem.items.length > 0) {
+      const navItems = flattenMenuItems(rootItem.items, rootItem.label, navigate);
+      if (navItems.length > 0) {
+        groups.push({ group: rootItem.label, actions: navItems });
+      }
+      continue;
+    }
+
+    if (rootItem.to && !rootItem.disabled) {
+      flatActions.push({
+        id: `nav-${rootItem.to}-${rootItem.label}`,
+        label: rootItem.label,
+        description: rootItem.to,
+        leftSection: rootItem.icon,
+        onClick: () => navigate(rootItem.to!),
+      });
+    }
+  }
+
+  if (flatActions.length > 0) {
+    groups.unshift({ group: 'Navigation', actions: flatActions });
+  }
+
+  return groups;
+}
+
 const AppSpotlight = ({ menuModel, extraActions }: AppSpotlightProps) => {
   const { navigate } = useRouting();
   const { layoutConfig, setLayoutConfig, openConfigSidebar } = useContext(LayoutContext);
 
   const actions = useMemo<(SpotlightActionData | SpotlightActionGroupData)[]>(() => {
-    const groups: (SpotlightActionData | SpotlightActionGroupData)[] = [];
-
-    if (menuModel && menuModel.length > 0) {
-      for (const rootItem of menuModel) {
-        if (rootItem.visible === false || rootItem.seperator) continue;
-        const navItems = flattenMenuItems(rootItem.items ?? [], rootItem.label, navigate);
-        if (navItems.length > 0) {
-          groups.push({
-            group: rootItem.label,
-            actions: navItems,
-          });
-        }
-      }
-    }
+    const groups: (SpotlightActionData | SpotlightActionGroupData)[] = [
+      ...buildMenuSpotlightGroups(menuModel, navigate),
+    ];
 
     groups.push({
       group: 'Theme & Workspace',
@@ -95,7 +122,7 @@ const AppSpotlight = ({ menuModel, extraActions }: AppSpotlightProps) => {
         {
           id: 'action-open-config',
           label: 'Open Theme Configurator',
-          description: 'Customize preset, radius, scale, and sidebar mode',
+          description: 'Customize preset, radius, scale, and menu type',
           leftSection: <Settings size={16} />,
           onClick: openConfigSidebar,
         },

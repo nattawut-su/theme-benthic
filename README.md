@@ -11,9 +11,9 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nack/theme-benth
 
 ## Features
 
-- **Mantine v10 `AppShell` Layout**: Ready-to-use `Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, and `AppSpotlight` built purely with Mantine Style Props + standard CSS (consumers do not need Tailwind `@source`).
-- **3 Sidebar Modes**: `static` (collapsible desktop sidebar), `overlay` (slide-over drawer), and `mini` (narrow icon rail with `Tooltip` labels and `Menu` flyouts for nested submenus).
-- **Runtime Theme Configurator with Persistence**: Switch between **6 OKLCH color presets** (custom deep-sea `benthic` + Mantine v10 `teal`, `indigo`, `green`, `orange`, `pink`), **Light / Dark / Auto color scheme**, **Brand / Surface topbar style**, **UI scale (`12`–`16`)**, **Border radius (`xs`–`xl`)**, and **Sidebar mode** — automatically persisted to `localStorage`.
+- **Mantine v10 `AppShell` Layout**: Ready-to-use `Layout`, `AppTopbar`, `AppHorizontalMenu`, `AppSidebar`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, and `AppSpotlight` built purely with Mantine Style Props + standard CSS (consumers do not need Tailwind `@source`).
+- **6 Menu Types**: `static` (collapsible desktop sidebar), `overlay` (slide-over drawer), `slim` (narrow icon rail with `Tooltip` labels and `Menu` flyouts), `slim-plus` (icon + visible label rail with flyouts), `horizontal` (horizontal menu bar underneath the topbar), and `inline` (single-row horizontal navigation inside the topbar).
+- **Runtime Theme Configurator with Persistence**: Switch between **6 OKLCH color presets** (custom deep-sea `benthic` + Mantine v10 `teal`, `indigo`, `green`, `orange`, `pink`), **Light / Dark / Auto color scheme**, **Brand / Surface topbar style**, **UI scale (`12`–`16`)**, **Border radius (`xs`–`xl`)**, and **Menu type** — automatically persisted to `localStorage` (legacy `'mini'` automatically migrates to `'slim'`).
 - **Clean Mantine v10 Peer Architecture (`^10.0.0-alpha.1`)**: `@nack/theme-benthic` focuses on Layout Shell, Providers, presets, and CSS tokens while declaring `@mantine/{core,notifications,modals,spotlight}` as peer dependencies (`^10.0.0-alpha.1`). Consumer apps import Mantine components directly from `@mantine/*` and add optional packages like `@mantine/hooks`, `@mantine/charts`, or `@mantine/data-grid` only when needed.
 - **Split CSS Exports**:
   - `@nack/theme-benthic/styles.css` — standard layered CSS for React projects (with or without Tailwind).

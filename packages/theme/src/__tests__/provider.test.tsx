@@ -17,7 +17,7 @@ const TestConsumer = () => {
             ...prev,
             theme: 'teal',
             topbarStyle: 'surface',
-            menuMode: 'mini',
+            menuMode: 'slim',
             radius: 'lg',
           }))
         }
@@ -66,15 +66,30 @@ describe('BenthicProvider', () => {
 
     expect(screen.getByTestId('preset')).toHaveTextContent('teal');
     expect(screen.getByTestId('topbar')).toHaveTextContent('surface');
-    expect(screen.getByTestId('mode')).toHaveTextContent('mini');
+    expect(screen.getByTestId('mode')).toHaveTextContent('slim');
     expect(screen.getByTestId('radius')).toHaveTextContent('lg');
 
     const stored = JSON.parse(window.localStorage.getItem(storageKey) ?? '{}');
     expect(stored.theme).toBe('teal');
-    expect(stored.menuMode).toBe('mini');
+    expect(stored.menuMode).toBe('slim');
 
     fireEvent.click(screen.getByText('Reset Config'));
     expect(screen.getByTestId('preset')).toHaveTextContent('benthic');
     expect(window.localStorage.getItem(storageKey)).toBeNull();
+  });
+
+  it('migrates legacy mini menuMode from localStorage to slim', async () => {
+    const storageKey = 'test-benthic-legacy-mini';
+    window.localStorage.setItem(storageKey, JSON.stringify({ menuMode: 'mini' }));
+
+    render(
+      <BenthicProvider storageKey={storageKey}>
+        <TestConsumer />
+      </BenthicProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('mode')).toHaveTextContent('slim');
+    });
   });
 });
