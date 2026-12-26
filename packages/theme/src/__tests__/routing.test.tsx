@@ -14,7 +14,7 @@ const next = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
 vi.mock('next/navigation', () => ({ usePathname: () => '/inbox', useRouter: () => next }));
 vi.mock('next/link', () => ({ default: TestLink }));
 
-function TestLink({ replace, ...props }: BenthicLinkProps) {
+function TestLink({ replace, ...props }: Readonly<BenthicLinkProps>) {
   return <a {...props} data-router={replace ? 'replace' : 'push'} />;
 }
 

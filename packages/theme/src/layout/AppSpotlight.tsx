@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useContext, useMemo } from 'react';
+import { useContext, useMemo } from 'react';
 import { useRouting } from '../routing/RoutingContext';
 import {
   Spotlight,

@@ -5,12 +5,8 @@ import {
   flexRender,
   useTable,
   type Column,
-  type ColumnFiltersState,
-  type ColumnVisibilityState,
-  type PaginationState,
+  type Header,
   type RowData,
-  type RowSelectionState,
-  type SortingState,
   type Updater,
 } from '@tanstack/react-table';
 import {
@@ -58,6 +54,7 @@ import {
   type DataGridLabels,
   type DataGridProps,
   type DataGridRow,
+  type DataGridSelectionMode,
 } from './types';
 
 const DEFAULT_LABELS: DataGridLabels = {
@@ -116,7 +113,7 @@ const INTERACTIVE_SELECTOR = [
 
 function isInteractiveEventTarget(
   target: EventTarget | null,
-  boundary: HTMLElement | null
+  boundary: Element | null
 ): boolean {
   if (!(target instanceof Element)) return false;
   let current: Element | null = target;
@@ -147,6 +144,669 @@ function normalizeFilterOptions(
 
 function resolveUpdater<T>(updater: Updater<T>, previous: T): T {
   return typeof updater === 'function' ? (updater as (old: T) => T)(previous) : updater;
+}
+
+function useControlledUpdater<T>(
+  controlledValue: T | undefined,
+  onControlledChange: ((updater: Updater<T>) => void) | undefined,
+  initialValue: T | (() => T)
+): [T, (updater: Updater<T>) => void] {
+  const [internalValue, setInternalValue] = useState<T>(initialValue);
+  const value = controlledValue ?? internalValue;
+  const handleChange = useCallback(
+    (updater: Updater<T>) => {
+      if (onControlledChange) {
+        onControlledChange(updater);
+      } else {
+        setInternalValue((prev) => resolveUpdater(updater, prev));
+      }
+    },
+    [onControlledChange]
+  );
+  return [value, handleChange];
+}
+
+function useDebouncedSearch(
+  globalFilter: string,
+  onGlobalFilterChange: (updater: Updater<string>) => void,
+  debounceMs: number
+) {
+  const [searchInput, setSearchInput] = useState<string>(globalFilter);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setSearchInput(globalFilter);
+  }, [globalFilter]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    };
+  }, []);
+
+  const handleSearchInputChange = useCallback(
+    (nextValue: string) => {
+      setSearchInput(nextValue);
+      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+      if (debounceMs <= 0) {
+        onGlobalFilterChange(nextValue);
+      } else {
+        debounceTimerRef.current = setTimeout(() => {
+          onGlobalFilterChange(nextValue);
+        }, debounceMs);
+      }
+    },
+    [onGlobalFilterChange, debounceMs]
+  );
+
+  const clearSearchImmediately = useCallback(() => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+    setSearchInput('');
+    onGlobalFilterChange('');
+  }, [onGlobalFilterChange]);
+
+  return { searchInput, handleSearchInputChange, clearSearchImmediately };
+}
+
+function getPaginationRange(
+  totalRowCount: number,
+  pageIndex: number,
+  pageSize: number,
+  pageRowCount: number
+): { rangeStart: number; rangeEnd: number } {
+  if (totalRowCount === 0) {
+    return { rangeStart: 0, rangeEnd: 0 };
+  }
+  const offset = pageIndex * pageSize;
+  return {
+    rangeStart: offset + 1,
+    rangeEnd: Math.min(offset + pageRowCount, totalRowCount),
+  };
+}
+
+function getAriaSort(
+  canSort: boolean,
+  sortDirection: false | 'asc' | 'desc'
+): 'ascending' | 'descending' | 'none' | undefined {
+  if (!canSort) return undefined;
+  if (sortDirection === 'asc') return 'ascending';
+  if (sortDirection === 'desc') return 'descending';
+  return 'none';
+}
+
+function renderSortIcon(sortDirection: false | 'asc' | 'desc') {
+  if (sortDirection === 'asc') return <ArrowUp size={14} />;
+  if (sortDirection === 'desc') return <ArrowDown size={14} />;
+  return <ArrowUpDown size={13} />;
+}
+
+interface DataGridHeaderCellProps<TData extends RowData> {
+  header: Header<DataGridFeatures, TData, unknown>;
+  enableSorting: boolean;
+  hasMultiSort: boolean;
+  labels: DataGridLabels;
+}
+
+function DataGridHeaderCell<TData extends RowData>({
+  header,
+  enableSorting,
+  hasMultiSort,
+  labels,
+}: Readonly<DataGridHeaderCellProps<TData>>) {
+  const meta = header.column.columnDef.meta;
+  const canSort = enableSorting && header.column.getCanSort();
+  const sortDirection = header.column.getIsSorted();
+  const sortIndex = header.column.getSortIndex();
+  const columnLabel = getColumnLabel(header.column);
+  const align = meta?.align ?? 'left';
+
+  let cellContent: React.ReactNode = null;
+  if (!header.isPlaceholder) {
+    const renderedHeader = flexRender(header.column.columnDef.header, header.getContext());
+    cellContent = canSort ? (
+      <UnstyledButton
+        type="button"
+        className="benthic-datagrid-sort-btn"
+        data-align={align}
+        data-sorted={sortDirection ? 'true' : undefined}
+        aria-label={labels.sortBy(columnLabel)}
+        onClick={header.column.getToggleSortingHandler()}
+      >
+        <span>{renderedHeader}</span>
+        <span className="benthic-datagrid-sort-icon" aria-hidden="true">
+          {renderSortIcon(sortDirection)}
+        </span>
+        {hasMultiSort && sortIndex >= 0 && (
+          <Badge size="xs" variant="light" circle>
+            {sortIndex + 1}
+          </Badge>
+        )}
+      </UnstyledButton>
+    ) : (
+      renderedHeader
+    );
+  }
+
+  return (
+    <Table.Th
+      colSpan={header.colSpan}
+      w={meta?.width}
+      miw={meta?.minWidth}
+      ta={align}
+      aria-sort={getAriaSort(canSort, sortDirection)}
+    >
+      {cellContent}
+    </Table.Th>
+  );
+}
+
+interface DataGridFilterRowProps<TData extends RowData> {
+  visibleLeafColumns: Column<DataGridFeatures, TData, unknown>[];
+  isSelectionEnabled: boolean;
+  hasRowActions: boolean;
+  labels: DataGridLabels;
+}
+
+function DataGridFilterRow<TData extends RowData>({
+  visibleLeafColumns,
+  isSelectionEnabled,
+  hasRowActions,
+  labels,
+}: Readonly<DataGridFilterRowProps<TData>>) {
+  return (
+    <Table.Tr className="benthic-datagrid-filter-row">
+      {isSelectionEnabled && <Table.Th />}
+
+      {visibleLeafColumns.map((column) => {
+        const meta = column.columnDef.meta;
+        const filterVariant = meta?.filterVariant;
+        const columnLabel = getColumnLabel(column);
+        const filterValue = (column.getFilterValue() as string | undefined) ?? '';
+
+        if (!filterVariant || !column.getCanFilter()) {
+          return <Table.Th key={`filter-${column.id}`} />;
+        }
+
+        if (filterVariant === 'select') {
+          const options = normalizeFilterOptions(meta?.filterOptions);
+          return (
+            <Table.Th key={`filter-${column.id}`}>
+              <Select
+                size="xs"
+                aria-label={meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)}
+                placeholder={meta?.filterPlaceholder ?? labels.filterSelectAll}
+                data={options}
+                value={filterValue || null}
+                onChange={(val) => column.setFilterValue(val ?? undefined)}
+                clearable
+              />
+            </Table.Th>
+          );
+        }
+
+        return (
+          <Table.Th key={`filter-${column.id}`}>
+            <TextInput
+              size="xs"
+              aria-label={meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)}
+              placeholder={meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)}
+              value={filterValue}
+              onChange={(event) => column.setFilterValue(event.currentTarget.value || undefined)}
+              rightSection={
+                filterValue ? (
+                  <ActionIcon
+                    size="xs"
+                    variant="subtle"
+                    color="gray"
+                    aria-label={labels.clearSearch}
+                    onClick={() => column.setFilterValue(undefined)}
+                  >
+                    <X size={12} />
+                  </ActionIcon>
+                ) : undefined
+              }
+            />
+          </Table.Th>
+        );
+      })}
+
+      {hasRowActions && <Table.Th />}
+    </Table.Tr>
+  );
+}
+
+interface DataGridEmptyRowProps {
+  totalColSpan: number;
+  emptyState?: React.ReactNode;
+  labels: DataGridLabels;
+  hasActiveFilters: boolean;
+  resetAllFilters: () => void;
+}
+
+function DataGridEmptyRow({
+  totalColSpan,
+  emptyState,
+  labels,
+  hasActiveFilters,
+  resetAllFilters,
+}: Readonly<DataGridEmptyRowProps>) {
+  return (
+    <Table.Tr>
+      <Table.Td colSpan={Math.max(1, totalColSpan)}>
+        {emptyState ?? (
+          <Center py="xl">
+            <Stack align="center" gap={6}>
+              <Inbox size={28} strokeWidth={1.5} className="benthic-datagrid-empty-icon" />
+              <Text size="sm" fw={600}>
+                {labels.emptyTitle}
+              </Text>
+              <Text size="xs" c="dimmed">
+                {labels.emptyDescription}
+              </Text>
+              {hasActiveFilters && (
+                <Button
+                  size="xs"
+                  variant="light"
+                  mt={4}
+                  leftSection={<RotateCcw size={13} />}
+                  onClick={resetAllFilters}
+                >
+                  {labels.resetFilters}
+                </Button>
+              )}
+            </Stack>
+          </Center>
+        )}
+      </Table.Td>
+    </Table.Tr>
+  );
+}
+
+interface DataGridBodyRowProps<TData extends RowData> {
+  row: DataGridRow<TData>;
+  isSelectionEnabled: boolean;
+  selectionMode: DataGridSelectionMode;
+  selectOnRowClick: boolean;
+  hasOnRowClick: boolean;
+  onRowInteraction: (event: React.MouseEvent<HTMLTableRowElement>, row: DataGridRow<TData>) => void;
+  rowActions?: (original: TData, row: DataGridRow<TData>) => React.ReactNode;
+  labels: DataGridLabels;
+}
+
+function DataGridBodyRow<TData extends RowData>({
+  row,
+  isSelectionEnabled,
+  selectionMode,
+  selectOnRowClick,
+  hasOnRowClick,
+  onRowInteraction,
+  rowActions,
+  labels,
+}: Readonly<DataGridBodyRowProps<TData>>) {
+  const isSelected = row.getIsSelected();
+  const canSelect = isSelectionEnabled && row.getCanSelect();
+  const isClickable = Boolean((selectOnRowClick && canSelect) || hasOnRowClick);
+
+  return (
+    <Table.Tr
+      className="benthic-datagrid-row"
+      data-selected={isSelected ? 'true' : undefined}
+      data-clickable={isClickable ? 'true' : undefined}
+      aria-selected={isSelectionEnabled ? isSelected : undefined}
+      onClick={isClickable ? (event) => onRowInteraction(event, row) : undefined}
+    >
+      {isSelectionEnabled && (
+        <Table.Td ta="center">
+          {selectionMode === 'multi' ? (
+            <Checkbox
+              aria-label={`${labels.selectRow} ${row.id}`}
+              checked={isSelected}
+              disabled={!canSelect}
+              onChange={row.getToggleSelectedHandler()}
+              size="sm"
+            />
+          ) : (
+            <Radio
+              aria-label={`${labels.selectRow} ${row.id}`}
+              checked={isSelected}
+              disabled={!canSelect}
+              onChange={() => row.toggleSelected(true)}
+              onClick={(event) => {
+                if (isSelected && canSelect) {
+                  event.preventDefault();
+                  row.toggleSelected(false);
+                }
+              }}
+              size="sm"
+            />
+          )}
+        </Table.Td>
+      )}
+
+      {row.getVisibleCells().map((cell) => {
+        const align = cell.column.columnDef.meta?.align ?? 'left';
+        return (
+          <Table.Td key={cell.id} ta={align}>
+            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+          </Table.Td>
+        );
+      })}
+
+      {rowActions && (
+        <Table.Td ta="right">
+          <Group gap={4} justify="flex-end" wrap="nowrap">
+            {rowActions(row.original, row)}
+          </Group>
+        </Table.Td>
+      )}
+    </Table.Tr>
+  );
+}
+
+interface DataGridToolbarProps<TData extends RowData> {
+  renderedToolbarActions: React.ReactNode;
+  enableGlobalFilter: boolean;
+  searchInput: string;
+  onSearchInputChange: (value: string) => void;
+  onClearSearch: () => void;
+  showFilterToggle: boolean;
+  showFilters: boolean;
+  onToggleFilters: () => void;
+  activeColumnFilterCount: number;
+  hasActiveFilters: boolean;
+  onResetAllFilters: () => void;
+  showColumnVisibility: boolean;
+  hideableColumns: Column<DataGridFeatures, TData, unknown>[];
+  enableDensityToggle: boolean;
+  density: DataGridDensity;
+  onDensityChange: (density: DataGridDensity) => void;
+  labels: DataGridLabels;
+}
+
+function DataGridToolbar<TData extends RowData>({
+  renderedToolbarActions,
+  enableGlobalFilter,
+  searchInput,
+  onSearchInputChange,
+  onClearSearch,
+  showFilterToggle,
+  showFilters,
+  onToggleFilters,
+  activeColumnFilterCount,
+  hasActiveFilters,
+  onResetAllFilters,
+  showColumnVisibility,
+  hideableColumns,
+  enableDensityToggle,
+  density,
+  onDensityChange,
+  labels,
+}: Readonly<DataGridToolbarProps<TData>>) {
+  const filterButtonActive = showFilters || activeColumnFilterCount > 0;
+  const densityOptions: Array<{ value: DataGridDensity; label: string }> = [
+    { value: 'compact', label: labels.densityCompact },
+    { value: 'normal', label: labels.densityNormal },
+    { value: 'comfortable', label: labels.densityComfortable },
+  ];
+
+  return (
+    <Group justify="space-between" gap="sm" wrap="wrap" className="benthic-datagrid-toolbar">
+      <Group gap="sm" wrap="wrap">
+        {renderedToolbarActions}
+        {enableGlobalFilter && (
+          <TextInput
+            size="sm"
+            w={260}
+            placeholder={labels.searchPlaceholder}
+            aria-label={labels.searchPlaceholder}
+            leftSection={<Search size={15} />}
+            value={searchInput}
+            onChange={(event) => onSearchInputChange(event.currentTarget.value)}
+            rightSection={
+              searchInput ? (
+                <ActionIcon
+                  size="sm"
+                  variant="subtle"
+                  color="gray"
+                  aria-label={labels.clearSearch}
+                  onClick={onClearSearch}
+                >
+                  <X size={14} />
+                </ActionIcon>
+              ) : undefined
+            }
+          />
+        )}
+      </Group>
+
+      <Group gap="xs" wrap="wrap">
+        {showFilterToggle && (
+          <Button
+            size="xs"
+            variant={filterButtonActive ? 'light' : 'default'}
+            leftSection={<Filter size={14} />}
+            rightSection={
+              activeColumnFilterCount > 0 ? (
+                <Badge size="xs" variant="filled" circle>
+                  {activeColumnFilterCount}
+                </Badge>
+              ) : undefined
+            }
+            onClick={onToggleFilters}
+            aria-expanded={showFilters}
+          >
+            {labels.filtersButton}
+          </Button>
+        )}
+
+        {hasActiveFilters && (
+          <Button
+            size="xs"
+            variant="subtle"
+            color="gray"
+            leftSection={<RotateCcw size={14} />}
+            onClick={onResetAllFilters}
+          >
+            {labels.resetFilters}
+          </Button>
+        )}
+
+        {showColumnVisibility && (
+          <Menu position="bottom-end" shadow="md" width={210} closeOnItemClick={false}>
+            <Menu.Target>
+              <Button size="xs" variant="default" leftSection={<Columns3 size={14} />}>
+                {labels.columnsButton}
+              </Button>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Label>{labels.columnsMenuLabel}</Menu.Label>
+              {hideableColumns.map((column) => (
+                <Menu.Item
+                  key={column.id}
+                  onClick={() => column.toggleVisibility()}
+                  leftSection={
+                    <Checkbox
+                      checked={column.getIsVisible()}
+                      onChange={() => {}}
+                      size="xs"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                    />
+                  }
+                >
+                  {getColumnLabel(column)}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        )}
+
+        {enableDensityToggle && (
+          <Menu position="bottom-end" shadow="md" width={160}>
+            <Menu.Target>
+              <Tooltip label={labels.densityButton} openDelay={300}>
+                <ActionIcon variant="default" size="input-xs" aria-label={labels.densityButton}>
+                  <Rows3 size={14} />
+                </ActionIcon>
+              </Tooltip>
+            </Menu.Target>
+            <Menu.Dropdown>
+              <Menu.Label>{labels.densityMenuLabel}</Menu.Label>
+              {densityOptions.map((item) => (
+                <Menu.Item
+                  key={item.value}
+                  onClick={() => onDensityChange(item.value)}
+                  fw={density === item.value ? 600 : 400}
+                  c={density === item.value ? 'var(--mantine-primary-color-filled)' : undefined}
+                >
+                  {item.label}
+                </Menu.Item>
+              ))}
+            </Menu.Dropdown>
+          </Menu>
+        )}
+      </Group>
+    </Group>
+  );
+}
+
+interface DataGridFooterProps {
+  totalRowCount: number;
+  rangeStart: number;
+  rangeEnd: number;
+  pageSize: number;
+  pageSizeSelectData: Array<{ value: string; label: string }>;
+  currentPage: number;
+  totalPages: number;
+  onPageSizeChange: (nextSize: number) => void;
+  onPageChange: (nextPage: number) => void;
+  labels: DataGridLabels;
+}
+
+function DataGridFooter({
+  totalRowCount,
+  rangeStart,
+  rangeEnd,
+  pageSize,
+  pageSizeSelectData,
+  currentPage,
+  totalPages,
+  onPageSizeChange,
+  onPageChange,
+  labels,
+}: Readonly<DataGridFooterProps>) {
+  return (
+    <Group
+      justify="space-between"
+      align="center"
+      gap="sm"
+      wrap="wrap"
+      className="benthic-datagrid-footer"
+    >
+      <Group gap="sm" wrap="wrap">
+        <Text size="xs" c="dimmed">
+          {totalRowCount === 0
+            ? labels.noRowsSummary
+            : labels.showingRange(rangeStart, rangeEnd, totalRowCount)}
+        </Text>
+
+        <Group gap={6} wrap="nowrap">
+          <Text size="xs" c="dimmed">
+            {labels.rowsPerPage}
+          </Text>
+          <Select
+            size="xs"
+            w={74}
+            aria-label={labels.rowsPerPage}
+            data={pageSizeSelectData}
+            value={String(pageSize)}
+            onChange={(val) => {
+              const nextSize = Number(val);
+              if (!Number.isNaN(nextSize) && nextSize > 0) {
+                onPageSizeChange(nextSize);
+              }
+            }}
+            allowDeselect={false}
+          />
+        </Group>
+      </Group>
+
+      <Pagination
+        value={Math.min(currentPage, totalPages)}
+        onChange={onPageChange}
+        total={totalPages}
+        size="sm"
+        withEdges={totalPages > 5}
+      />
+    </Group>
+  );
+}
+
+interface DataGridErrorAlertProps {
+  error: React.ReactNode;
+  onRetry?: () => void;
+  labels: DataGridLabels;
+}
+
+function DataGridErrorAlert({ error, onRetry, labels }: Readonly<DataGridErrorAlertProps>) {
+  return (
+    <Alert color="red" variant="light" title={labels.errorTitle} icon={<AlertCircle size={16} />}>
+      <Group justify="space-between" align="center" gap="sm" wrap="wrap">
+        <Text size="sm">{error}</Text>
+        {onRetry && (
+          <Button
+            size="xs"
+            color="red"
+            variant="light"
+            leftSection={<RefreshCw size={13} />}
+            onClick={onRetry}
+          >
+            {labels.retryButton}
+          </Button>
+        )}
+      </Group>
+    </Alert>
+  );
+}
+
+interface DataGridSelectionBarProps {
+  selectedCount: number;
+  clearSelection: () => void;
+  renderedBulkActions?: React.ReactNode;
+  labels: DataGridLabels;
+}
+
+function DataGridSelectionBar({
+  selectedCount,
+  clearSelection,
+  renderedBulkActions,
+  labels,
+}: Readonly<DataGridSelectionBarProps>) {
+  return (
+    <Group
+      justify="space-between"
+      gap="sm"
+      wrap="wrap"
+      className="benthic-datagrid-selection-bar"
+      role="region"
+      aria-live="polite"
+    >
+      <Group gap="xs">
+        <Badge variant="filled" size="md">
+          {labels.selectedCount(selectedCount)}
+        </Badge>
+        <Button size="xs" variant="subtle" onClick={clearSelection}>
+          {labels.clearSelection}
+        </Button>
+      </Group>
+
+      {renderedBulkActions && (
+        <Group gap="xs" wrap="wrap">
+          {renderedBulkActions}
+        </Group>
+      )}
+    </Group>
+  );
 }
 
 export function DataGrid<TData extends RowData>({
@@ -225,101 +885,47 @@ export function DataGrid<TData extends RowData>({
 
   // Localization
   labels: customLabels,
-}: DataGridProps<TData>) {
+}: Readonly<DataGridProps<TData>>) {
   const labels = useMemo<DataGridLabels>(
     () => ({ ...DEFAULT_LABELS, ...customLabels }),
     [customLabels]
   );
 
-  // --- Uncontrolled internal states ---
-  const [internalSorting, setInternalSorting] = useState<SortingState>(initialSorting);
-  const [internalColumnFilters, setInternalColumnFilters] = useState<ColumnFiltersState>([]);
-  const [internalGlobalFilter, setInternalGlobalFilter] = useState<string>('');
-  const [internalPagination, setInternalPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: initialPageSize,
-  });
-  const [internalRowSelection, setInternalRowSelection] = useState<RowSelectionState>({});
-  const [internalColumnVisibility, setInternalColumnVisibility] = useState<ColumnVisibilityState>(
+  // --- Controlled / Uncontrolled states ---
+  const [sorting, handleSortingChange] = useControlledUpdater(
+    controlledSorting,
+    onSortingChange,
+    initialSorting
+  );
+  const [columnFilters, handleColumnFiltersChange] = useControlledUpdater(
+    controlledColumnFilters,
+    onColumnFiltersChange,
+    []
+  );
+  const [globalFilter, handleGlobalFilterChange] = useControlledUpdater(
+    controlledGlobalFilter,
+    onGlobalFilterChange,
+    ''
+  );
+  const [pagination, handlePaginationChange] = useControlledUpdater(
+    controlledPagination,
+    onPaginationChange,
+    () => ({ pageIndex: 0, pageSize: initialPageSize })
+  );
+  const [rowSelection, handleRowSelectionChange] = useControlledUpdater(
+    controlledRowSelection,
+    onRowSelectionChange,
+    {}
+  );
+  const [columnVisibility, handleColumnVisibilityChange] = useControlledUpdater(
+    controlledColumnVisibility,
+    onColumnVisibilityChange,
     initialColumnVisibility
   );
   const [internalDensity, setInternalDensity] = useState<DataGridDensity>(defaultDensity);
   const [showFilters, setShowFilters] = useState<boolean>(initialShowFilters);
 
-  const sorting = controlledSorting ?? internalSorting;
-  const columnFilters = controlledColumnFilters ?? internalColumnFilters;
-  const globalFilter = controlledGlobalFilter ?? internalGlobalFilter;
-  const pagination = controlledPagination ?? internalPagination;
-  const rowSelection = controlledRowSelection ?? internalRowSelection;
-  const columnVisibility = controlledColumnVisibility ?? internalColumnVisibility;
   const density = controlledDensity ?? internalDensity;
-
-  // --- Controlled / Uncontrolled updaters ---
-  const handleSortingChange = useCallback(
-    (updater: Updater<SortingState>) => {
-      if (onSortingChange) {
-        onSortingChange(updater);
-      } else {
-        setInternalSorting((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onSortingChange]
-  );
-
-  const handleColumnFiltersChange = useCallback(
-    (updater: Updater<ColumnFiltersState>) => {
-      if (onColumnFiltersChange) {
-        onColumnFiltersChange(updater);
-      } else {
-        setInternalColumnFilters((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onColumnFiltersChange]
-  );
-
-  const handleGlobalFilterChange = useCallback(
-    (updater: Updater<string>) => {
-      if (onGlobalFilterChange) {
-        onGlobalFilterChange(updater);
-      } else {
-        setInternalGlobalFilter((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onGlobalFilterChange]
-  );
-
-  const handlePaginationChange = useCallback(
-    (updater: Updater<PaginationState>) => {
-      if (onPaginationChange) {
-        onPaginationChange(updater);
-      } else {
-        setInternalPagination((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onPaginationChange]
-  );
-
-  const handleRowSelectionChange = useCallback(
-    (updater: Updater<RowSelectionState>) => {
-      if (onRowSelectionChange) {
-        onRowSelectionChange(updater);
-      } else {
-        setInternalRowSelection((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onRowSelectionChange]
-  );
-
-  const handleColumnVisibilityChange = useCallback(
-    (updater: Updater<ColumnVisibilityState>) => {
-      if (onColumnVisibilityChange) {
-        onColumnVisibilityChange(updater);
-      } else {
-        setInternalColumnVisibility((prev) => resolveUpdater(updater, prev));
-      }
-    },
-    [onColumnVisibilityChange]
-  );
 
   const handleDensityChange = useCallback(
     (next: DataGridDensity) => {
@@ -333,39 +939,11 @@ export function DataGrid<TData extends RowData>({
   );
 
   // --- Debounced search input ---
-  const [searchInput, setSearchInput] = useState<string>(globalFilter);
-  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setSearchInput(globalFilter);
-  }, [globalFilter]);
-
-  useEffect(() => {
-    return () => {
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    };
-  }, []);
-
-  const handleSearchInputChange = useCallback(
-    (nextValue: string) => {
-      setSearchInput(nextValue);
-      if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-      if (searchDebounceMs <= 0) {
-        handleGlobalFilterChange(nextValue);
-      } else {
-        debounceTimerRef.current = setTimeout(() => {
-          handleGlobalFilterChange(nextValue);
-        }, searchDebounceMs);
-      }
-    },
-    [handleGlobalFilterChange, searchDebounceMs]
+  const { searchInput, handleSearchInputChange, clearSearchImmediately } = useDebouncedSearch(
+    globalFilter,
+    handleGlobalFilterChange,
+    searchDebounceMs
   );
-
-  const clearSearchImmediately = useCallback(() => {
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    setSearchInput('');
-    handleGlobalFilterChange('');
-  }, [handleGlobalFilterChange]);
 
   // --- Normalize columns (default exact match for select filterVariant) ---
   const normalizedColumns = useMemo(() => {
@@ -380,10 +958,10 @@ export function DataGrid<TData extends RowData>({
   }, [columns]);
 
   const isSelectionEnabled = selectionMode !== 'none';
-  const effectiveRowSelectionPredicate = useMemo(() => {
-    if (!isSelectionEnabled) return false;
-    return enableRowSelection ?? true;
-  }, [isSelectionEnabled, enableRowSelection]);
+  const effectiveRowSelectionPredicate = useMemo(
+    () => (isSelectionEnabled ? (enableRowSelection ?? true) : false),
+    [isSelectionEnabled, enableRowSelection]
+  );
 
   const effectiveManualPagination = manualPagination || !enablePagination;
 
@@ -441,11 +1019,9 @@ export function DataGrid<TData extends RowData>({
   const hasActiveFilters = activeColumnFilterCount > 0 || globalFilter.trim().length > 0;
 
   const resetAllFilters = useCallback(() => {
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-    setSearchInput('');
-    handleGlobalFilterChange('');
+    clearSearchImmediately();
     handleColumnFiltersChange([]);
-  }, [handleColumnFiltersChange, handleGlobalFilterChange]);
+  }, [clearSearchImmediately, handleColumnFiltersChange]);
 
   const selectedRowIds = useMemo(
     () => Object.keys(rowSelection).filter((key) => Boolean(rowSelection[key])),
@@ -485,11 +1061,12 @@ export function DataGrid<TData extends RowData>({
     : table.getFilteredRowModel().rows.length;
   const totalPages = Math.max(1, table.getPageCount());
   const currentPage = pagination.pageIndex + 1;
-  const rangeStart = totalRowCount === 0 ? 0 : pagination.pageIndex * pagination.pageSize + 1;
-  const rangeEnd =
-    totalRowCount === 0
-      ? 0
-      : Math.min(pagination.pageIndex * pagination.pageSize + rows.length, totalRowCount);
+  const { rangeStart, rangeEnd } = getPaginationRange(
+    totalRowCount,
+    pagination.pageIndex,
+    pagination.pageSize,
+    rows.length
+  );
 
   const totalColSpan =
     visibleLeafColumns.length + (isSelectionEnabled ? 1 : 0) + (rowActions ? 1 : 0);
@@ -503,12 +1080,14 @@ export function DataGrid<TData extends RowData>({
   const renderedToolbarActions =
     typeof toolbarActions === 'function' ? toolbarActions(table) : toolbarActions;
 
+  const showFilterToggle = hasFilterableColumns && filterRowMode === 'toggle';
+  const showColumnVisibility = enableColumnVisibility && hideableColumns.length > 0;
   const hasToolbar =
     Boolean(renderedToolbarActions) ||
     enableGlobalFilter ||
-    (hasFilterableColumns && filterRowMode === 'toggle') ||
+    showFilterToggle ||
     hasActiveFilters ||
-    (enableColumnVisibility && hideableColumns.length > 0) ||
+    showColumnVisibility ||
     enableDensityToggle;
 
   const pageSizeSelectData = useMemo(() => {
@@ -551,62 +1130,15 @@ export function DataGrid<TData extends RowData>({
               </Table.Th>
             )}
 
-            {headerGroup.headers.map((header) => {
-              const meta = header.column.columnDef.meta;
-              const canSort = enableSorting && header.column.getCanSort();
-              const sortDirection = header.column.getIsSorted();
-              const sortIndex = header.column.getSortIndex();
-              const columnLabel = getColumnLabel(header.column);
-              const align = meta?.align ?? 'left';
-
-              return (
-                <Table.Th
-                  key={header.id}
-                  colSpan={header.colSpan}
-                  w={meta?.width}
-                  miw={meta?.minWidth}
-                  ta={align}
-                  aria-sort={
-                    canSort
-                      ? sortDirection === 'asc'
-                        ? 'ascending'
-                        : sortDirection === 'desc'
-                          ? 'descending'
-                          : 'none'
-                      : undefined
-                  }
-                >
-                  {header.isPlaceholder ? null : canSort ? (
-                    <UnstyledButton
-                      type="button"
-                      className="benthic-datagrid-sort-btn"
-                      data-align={align}
-                      data-sorted={sortDirection ? 'true' : undefined}
-                      aria-label={labels.sortBy(columnLabel)}
-                      onClick={header.column.getToggleSortingHandler()}
-                    >
-                      <span>{flexRender(header.column.columnDef.header, header.getContext())}</span>
-                      <span className="benthic-datagrid-sort-icon" aria-hidden="true">
-                        {sortDirection === 'asc' ? (
-                          <ArrowUp size={14} />
-                        ) : sortDirection === 'desc' ? (
-                          <ArrowDown size={14} />
-                        ) : (
-                          <ArrowUpDown size={13} />
-                        )}
-                      </span>
-                      {sorting.length > 1 && sortIndex >= 0 && (
-                        <Badge size="xs" variant="light" circle>
-                          {sortIndex + 1}
-                        </Badge>
-                      )}
-                    </UnstyledButton>
-                  ) : (
-                    flexRender(header.column.columnDef.header, header.getContext())
-                  )}
-                </Table.Th>
-              );
-            })}
+            {headerGroup.headers.map((header) => (
+              <DataGridHeaderCell
+                key={header.id}
+                header={header}
+                enableSorting={enableSorting}
+                hasMultiSort={sorting.length > 1}
+                labels={labels}
+              />
+            ))}
 
             {rowActions && (
               <Table.Th w={rowActionsWidth} ta="right">
@@ -617,167 +1149,38 @@ export function DataGrid<TData extends RowData>({
         ))}
 
         {isFilterRowVisible && (
-          <Table.Tr className="benthic-datagrid-filter-row">
-            {isSelectionEnabled && <Table.Th />}
-
-            {visibleLeafColumns.map((column) => {
-              const meta = column.columnDef.meta;
-              const filterVariant = meta?.filterVariant;
-              const columnLabel = getColumnLabel(column);
-              const filterValue = (column.getFilterValue() as string | undefined) ?? '';
-
-              if (!filterVariant || !column.getCanFilter()) {
-                return <Table.Th key={`filter-${column.id}`} />;
-              }
-
-              if (filterVariant === 'select') {
-                const options = normalizeFilterOptions(meta?.filterOptions);
-                return (
-                  <Table.Th key={`filter-${column.id}`}>
-                    <Select
-                      size="xs"
-                      aria-label={
-                        meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)
-                      }
-                      placeholder={meta?.filterPlaceholder ?? labels.filterSelectAll}
-                      data={options}
-                      value={filterValue || null}
-                      onChange={(val) => column.setFilterValue(val ?? undefined)}
-                      clearable
-                    />
-                  </Table.Th>
-                );
-              }
-
-              return (
-                <Table.Th key={`filter-${column.id}`}>
-                  <TextInput
-                    size="xs"
-                    aria-label={
-                      meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)
-                    }
-                    placeholder={
-                      meta?.filterPlaceholder ?? labels.filterInputPlaceholder(columnLabel)
-                    }
-                    value={filterValue}
-                    onChange={(event) =>
-                      column.setFilterValue(event.currentTarget.value || undefined)
-                    }
-                    rightSection={
-                      filterValue ? (
-                        <ActionIcon
-                          size="xs"
-                          variant="subtle"
-                          color="gray"
-                          aria-label={labels.clearSearch}
-                          onClick={() => column.setFilterValue(undefined)}
-                        >
-                          <X size={12} />
-                        </ActionIcon>
-                      ) : undefined
-                    }
-                  />
-                </Table.Th>
-              );
-            })}
-
-            {rowActions && <Table.Th />}
-          </Table.Tr>
+          <DataGridFilterRow
+            visibleLeafColumns={visibleLeafColumns}
+            isSelectionEnabled={isSelectionEnabled}
+            hasRowActions={Boolean(rowActions)}
+            labels={labels}
+          />
         )}
       </Table.Thead>
 
       <Table.Tbody>
         {rows.length === 0 ? (
-          <Table.Tr>
-            <Table.Td colSpan={Math.max(1, totalColSpan)}>
-              {emptyState ?? (
-                <Center py="xl">
-                  <Stack align="center" gap={6}>
-                    <Inbox size={28} strokeWidth={1.5} className="benthic-datagrid-empty-icon" />
-                    <Text size="sm" fw={600}>
-                      {labels.emptyTitle}
-                    </Text>
-                    <Text size="xs" c="dimmed">
-                      {labels.emptyDescription}
-                    </Text>
-                    {hasActiveFilters && (
-                      <Button
-                        size="xs"
-                        variant="light"
-                        mt={4}
-                        leftSection={<RotateCcw size={13} />}
-                        onClick={resetAllFilters}
-                      >
-                        {labels.resetFilters}
-                      </Button>
-                    )}
-                  </Stack>
-                </Center>
-              )}
-            </Table.Td>
-          </Table.Tr>
+          <DataGridEmptyRow
+            totalColSpan={totalColSpan}
+            emptyState={emptyState}
+            labels={labels}
+            hasActiveFilters={hasActiveFilters}
+            resetAllFilters={resetAllFilters}
+          />
         ) : (
-          rows.map((row) => {
-            const isSelected = row.getIsSelected();
-            const canSelect = isSelectionEnabled && row.getCanSelect();
-            const isClickable = Boolean((selectOnRowClick && canSelect) || onRowClick);
-
-            return (
-              <Table.Tr
-                key={row.id}
-                className="benthic-datagrid-row"
-                data-selected={isSelected ? 'true' : undefined}
-                data-clickable={isClickable ? 'true' : undefined}
-                aria-selected={isSelectionEnabled ? isSelected : undefined}
-                onClick={isClickable ? (event) => handleRowInteraction(event, row) : undefined}
-              >
-                {isSelectionEnabled && (
-                  <Table.Td ta="center">
-                    {selectionMode === 'multi' ? (
-                      <Checkbox
-                        aria-label={`${labels.selectRow} ${row.id}`}
-                        checked={isSelected}
-                        disabled={!canSelect}
-                        onChange={row.getToggleSelectedHandler()}
-                        size="sm"
-                      />
-                    ) : (
-                      <Radio
-                        aria-label={`${labels.selectRow} ${row.id}`}
-                        checked={isSelected}
-                        disabled={!canSelect}
-                        onChange={() => row.toggleSelected(true)}
-                        onClick={(event) => {
-                          if (isSelected && canSelect) {
-                            event.preventDefault();
-                            row.toggleSelected(false);
-                          }
-                        }}
-                        size="sm"
-                      />
-                    )}
-                  </Table.Td>
-                )}
-
-                {row.getVisibleCells().map((cell) => {
-                  const align = cell.column.columnDef.meta?.align ?? 'left';
-                  return (
-                    <Table.Td key={cell.id} ta={align}>
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </Table.Td>
-                  );
-                })}
-
-                {rowActions && (
-                  <Table.Td ta="right">
-                    <Group gap={4} justify="flex-end" wrap="nowrap">
-                      {rowActions(row.original, row)}
-                    </Group>
-                  </Table.Td>
-                )}
-              </Table.Tr>
-            );
-          })
+          rows.map((row) => (
+            <DataGridBodyRow
+              key={row.id}
+              row={row}
+              isSelectionEnabled={isSelectionEnabled}
+              selectionMode={selectionMode}
+              selectOnRowClick={selectOnRowClick}
+              hasOnRowClick={Boolean(onRowClick)}
+              onRowInteraction={handleRowInteraction}
+              rowActions={rowActions}
+              labels={labels}
+            />
+          ))
         )}
       </Table.Tbody>
     </Table>
@@ -786,191 +1189,42 @@ export function DataGrid<TData extends RowData>({
   const content = (
     <Stack gap="md" className="benthic-datagrid">
       {hasToolbar && (
-        <Group justify="space-between" gap="sm" wrap="wrap" className="benthic-datagrid-toolbar">
-          <Group gap="sm" wrap="wrap">
-            {renderedToolbarActions}
-            {enableGlobalFilter && (
-              <TextInput
-                size="sm"
-                w={260}
-                placeholder={labels.searchPlaceholder}
-                aria-label={labels.searchPlaceholder}
-                leftSection={<Search size={15} />}
-                value={searchInput}
-                onChange={(event) => handleSearchInputChange(event.currentTarget.value)}
-                rightSection={
-                  searchInput ? (
-                    <ActionIcon
-                      size="sm"
-                      variant="subtle"
-                      color="gray"
-                      aria-label={labels.clearSearch}
-                      onClick={clearSearchImmediately}
-                    >
-                      <X size={14} />
-                    </ActionIcon>
-                  ) : undefined
-                }
-              />
-            )}
-          </Group>
-
-          <Group gap="xs" wrap="wrap">
-            {hasFilterableColumns && filterRowMode === 'toggle' && (
-              <Button
-                size="xs"
-                variant={showFilters || activeColumnFilterCount > 0 ? 'light' : 'default'}
-                leftSection={<Filter size={14} />}
-                rightSection={
-                  activeColumnFilterCount > 0 ? (
-                    <Badge size="xs" variant="filled" circle>
-                      {activeColumnFilterCount}
-                    </Badge>
-                  ) : undefined
-                }
-                onClick={() => setShowFilters((prev) => !prev)}
-                aria-expanded={showFilters}
-              >
-                {labels.filtersButton}
-              </Button>
-            )}
-
-            {hasActiveFilters && (
-              <Button
-                size="xs"
-                variant="subtle"
-                color="gray"
-                leftSection={<RotateCcw size={14} />}
-                onClick={resetAllFilters}
-              >
-                {labels.resetFilters}
-              </Button>
-            )}
-
-            {enableColumnVisibility && hideableColumns.length > 0 && (
-              <Menu position="bottom-end" shadow="md" width={210} closeOnItemClick={false}>
-                <Menu.Target>
-                  <Button size="xs" variant="default" leftSection={<Columns3 size={14} />}>
-                    {labels.columnsButton}
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Label>{labels.columnsMenuLabel}</Menu.Label>
-                  {hideableColumns.map((column) => (
-                    <Menu.Item
-                      key={column.id}
-                      onClick={() => column.toggleVisibility()}
-                      leftSection={
-                        <Checkbox
-                          checked={column.getIsVisible()}
-                          onChange={() => {}}
-                          size="xs"
-                          tabIndex={-1}
-                          aria-hidden="true"
-                        />
-                      }
-                    >
-                      {getColumnLabel(column)}
-                    </Menu.Item>
-                  ))}
-                </Menu.Dropdown>
-              </Menu>
-            )}
-
-            {enableDensityToggle && (
-              <Menu position="bottom-end" shadow="md" width={160}>
-                <Menu.Target>
-                  <Tooltip label={labels.densityButton} openDelay={300}>
-                    <ActionIcon
-                      variant="default"
-                      size="input-xs"
-                      aria-label={labels.densityButton}
-                    >
-                      <Rows3 size={14} />
-                    </ActionIcon>
-                  </Tooltip>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Label>{labels.densityMenuLabel}</Menu.Label>
-                  {(
-                    [
-                      { value: 'compact', label: labels.densityCompact },
-                      { value: 'normal', label: labels.densityNormal },
-                      { value: 'comfortable', label: labels.densityComfortable },
-                    ] as const
-                  ).map((item) => (
-                    <Menu.Item
-                      key={item.value}
-                      onClick={() => handleDensityChange(item.value)}
-                      fw={density === item.value ? 600 : 400}
-                      c={
-                        density === item.value ? 'var(--mantine-primary-color-filled)' : undefined
-                      }
-                    >
-                      {item.label}
-                    </Menu.Item>
-                  ))}
-                </Menu.Dropdown>
-              </Menu>
-            )}
-          </Group>
-        </Group>
+        <DataGridToolbar
+          renderedToolbarActions={renderedToolbarActions}
+          enableGlobalFilter={enableGlobalFilter}
+          searchInput={searchInput}
+          onSearchInputChange={handleSearchInputChange}
+          onClearSearch={clearSearchImmediately}
+          showFilterToggle={showFilterToggle}
+          showFilters={showFilters}
+          onToggleFilters={() => setShowFilters((prev) => !prev)}
+          activeColumnFilterCount={activeColumnFilterCount}
+          hasActiveFilters={hasActiveFilters}
+          onResetAllFilters={resetAllFilters}
+          showColumnVisibility={showColumnVisibility}
+          hideableColumns={hideableColumns}
+          enableDensityToggle={enableDensityToggle}
+          density={density}
+          onDensityChange={handleDensityChange}
+          labels={labels}
+        />
       )}
 
       {isSelectionEnabled && selectedRowIds.length > 0 && (
-        <Group
-          justify="space-between"
-          gap="sm"
-          wrap="wrap"
-          className="benthic-datagrid-selection-bar"
-          role="region"
-          aria-live="polite"
-        >
-          <Group gap="xs">
-            <Badge variant="filled" size="md">
-              {labels.selectedCount(selectedRowIds.length)}
-            </Badge>
-            <Button size="xs" variant="subtle" onClick={clearSelection}>
-              {labels.clearSelection}
-            </Button>
-          </Group>
-
-          {bulkActions && (
-            <Group gap="xs" wrap="wrap">
-              {bulkActions({
-                selectedRows,
-                selectedRowIds,
-                clearSelection,
-                table,
-              })}
-            </Group>
-          )}
-        </Group>
+        <DataGridSelectionBar
+          selectedCount={selectedRowIds.length}
+          clearSelection={clearSelection}
+          renderedBulkActions={bulkActions?.({
+            selectedRows,
+            selectedRowIds,
+            clearSelection,
+            table,
+          })}
+          labels={labels}
+        />
       )}
 
-      {error && (
-        <Alert
-          color="red"
-          variant="light"
-          title={labels.errorTitle}
-          icon={<AlertCircle size={16} />}
-        >
-          <Group justify="space-between" align="center" gap="sm" wrap="wrap">
-            <Text size="sm">{error}</Text>
-            {onRetry && (
-              <Button
-                size="xs"
-                color="red"
-                variant="light"
-                leftSection={<RefreshCw size={13} />}
-                onClick={onRetry}
-              >
-                {labels.retryButton}
-              </Button>
-            )}
-          </Group>
-        </Alert>
-      )}
+      {error && <DataGridErrorAlert error={error} onRetry={onRetry} labels={labels} />}
 
       <Box pos="relative" className="benthic-datagrid-viewport">
         <LoadingOverlay
@@ -989,50 +1243,21 @@ export function DataGrid<TData extends RowData>({
       </Box>
 
       {enablePagination && (
-        <Group
-          justify="space-between"
-          align="center"
-          gap="sm"
-          wrap="wrap"
-          className="benthic-datagrid-footer"
-        >
-          <Group gap="sm" wrap="wrap">
-            <Text size="xs" c="dimmed">
-              {totalRowCount === 0
-                ? labels.noRowsSummary
-                : labels.showingRange(rangeStart, rangeEnd, totalRowCount)}
-            </Text>
-
-            <Group gap={6} wrap="nowrap">
-              <Text size="xs" c="dimmed">
-                {labels.rowsPerPage}
-              </Text>
-              <Select
-                size="xs"
-                w={74}
-                aria-label={labels.rowsPerPage}
-                data={pageSizeSelectData}
-                value={String(pagination.pageSize)}
-                onChange={(val) => {
-                  const nextSize = Number(val);
-                  if (!Number.isNaN(nextSize) && nextSize > 0) {
-                    table.setPageSize(nextSize);
-                    table.setPageIndex(0);
-                  }
-                }}
-                allowDeselect={false}
-              />
-            </Group>
-          </Group>
-
-          <Pagination
-            value={Math.min(currentPage, totalPages)}
-            onChange={(nextPage) => table.setPageIndex(nextPage - 1)}
-            total={totalPages}
-            size="sm"
-            withEdges={totalPages > 5}
-          />
-        </Group>
+        <DataGridFooter
+          totalRowCount={totalRowCount}
+          rangeStart={rangeStart}
+          rangeEnd={rangeEnd}
+          pageSize={pagination.pageSize}
+          pageSizeSelectData={pageSizeSelectData}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageSizeChange={(nextSize) => {
+            table.setPageSize(nextSize);
+            table.setPageIndex(0);
+          }}
+          onPageChange={(nextPage) => table.setPageIndex(nextPage - 1)}
+          labels={labels}
+        />
       )}
     </Stack>
   );

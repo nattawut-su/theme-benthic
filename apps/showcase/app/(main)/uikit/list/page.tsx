@@ -23,6 +23,15 @@ import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, LayoutGrid, List, Search, Sh
 import { ProductService } from '@/demo/service/ProductService';
 import type { Demo } from '@/types/demo';
 
+const INVENTORY_STATUS_COLOR: Record<string, string> = {
+  INSTOCK: 'teal',
+  LOWSTOCK: 'orange',
+};
+
+function getInventoryStatusColor(status?: string): string {
+  return (status && INVENTORY_STATUS_COLOR[status]) || 'red';
+}
+
 export default function ListDemoPage() {
   const [products, setProducts] = useState<Demo.Product[]>([]);
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -129,13 +138,7 @@ export default function ListDemoPage() {
                   <Badge
                     size="xs"
                     variant="light"
-                    color={
-                      product.inventoryStatus === 'INSTOCK'
-                        ? 'teal'
-                        : product.inventoryStatus === 'LOWSTOCK'
-                          ? 'orange'
-                          : 'red'
-                    }
+                    color={getInventoryStatusColor(product.inventoryStatus)}
                   >
                     {product.inventoryStatus}
                   </Badge>

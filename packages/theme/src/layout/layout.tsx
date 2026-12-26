@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useContext, useEffect } from 'react';
+import { useCallback, useContext, useEffect } from 'react';
 import { useRouting } from '../routing/RoutingContext';
 import { AppShell, Box, Drawer, Text } from '@mantine/core';
 import AppConfig from './AppConfig';

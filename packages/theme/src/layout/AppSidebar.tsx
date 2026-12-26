@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { ScrollArea } from '@mantine/core';
 import AppMenu from './AppMenu';
 import type { AppMenuItem } from '@/types/layout';

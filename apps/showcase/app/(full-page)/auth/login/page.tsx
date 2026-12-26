@@ -25,7 +25,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState('demo@benthic.dev');
   const [password, setPassword] = useState('benthic-v10');
 
-  const handleSignIn = (e: React.FormEvent) => {
+  const handleSignIn = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     notifications.show({
       title: 'Welcome back',

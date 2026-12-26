@@ -44,9 +44,11 @@ const INVOICE_LINES: InvoiceLine[] = [
   { item: 'Priority Support (Annual)', sku: 'BN-SUP-12', qty: 1, unitPrice: 600 },
 ];
 
+const LOG_SERVICES = ['auth-gateway', 'billing-api', 'search-index'] as const;
+
 const STICKY_LOG_ROWS = Array.from({ length: 14 }, (_, idx) => ({
   id: `EVT-${String(1001 + idx)}`,
-  service: idx % 3 === 0 ? 'auth-gateway' : idx % 3 === 1 ? 'billing-api' : 'search-index',
+  service: LOG_SERVICES[idx % LOG_SERVICES.length],
   region: idx % 2 === 0 ? 'ap-southeast-1' : 'us-east-1',
   latency: `${18 + ((idx * 13) % 95)} ms`,
   status: idx % 5 === 0 ? 'Degraded' : 'Healthy',

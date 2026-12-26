@@ -7,7 +7,7 @@ import { Layout } from '@nack/theme-benthic';
 import { Calendar, LogIn, ShieldAlert, User } from 'lucide-react';
 import { showcaseMenu } from './showcase-menu';
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const topbarActions = (
     <Tooltip label="Navigation & Menu Demo" openDelay={300}>
       <ActionIcon

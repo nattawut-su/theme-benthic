@@ -43,6 +43,79 @@ import {
 import { CustomerService } from '@/demo/service/CustomerService';
 import type { Demo } from '@/types/demo';
 
+function matchesCustomerColumnFilter(
+  customer: Demo.Customer,
+  filter: ColumnFiltersState[number]
+): boolean {
+  const val = String(filter.value ?? '').trim().toLowerCase();
+  if (!val) return true;
+
+  switch (filter.id) {
+    case 'name':
+      return (customer.name ?? '').toLowerCase().includes(val);
+    case 'country':
+      return (customer.country?.name ?? '').toLowerCase().includes(val);
+    case 'representative':
+      return (customer.representative?.name ?? '').toLowerCase().includes(val);
+    case 'status':
+      return (customer.status ?? '').toLowerCase() === val;
+    default:
+      return true;
+  }
+}
+
+function matchesCustomerFilters(
+  customer: Demo.Customer,
+  query: string,
+  columnFilters: ColumnFiltersState
+): boolean {
+  if (query) {
+    const hay = [
+      customer.name,
+      customer.company,
+      customer.country?.name,
+      customer.representative?.name,
+      customer.status,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    if (!hay.includes(query)) return false;
+  }
+
+  return columnFilters.every((filter) => matchesCustomerColumnFilter(customer, filter));
+}
+
+function compareCustomersByField(a: Demo.Customer, b: Demo.Customer, fieldId: string): number {
+  switch (fieldId) {
+    case 'name':
+      return (a.name ?? '').localeCompare(b.name ?? '');
+    case 'country':
+      return (a.country?.name ?? '').localeCompare(b.country?.name ?? '');
+    case 'representative':
+      return (a.representative?.name ?? '').localeCompare(b.representative?.name ?? '');
+    case 'balance':
+      return Number(a.balance ?? 0) - Number(b.balance ?? 0);
+    case 'activity':
+      return Number(a.activity ?? 0) - Number(b.activity ?? 0);
+    case 'status':
+      return (a.status ?? '').localeCompare(b.status ?? '');
+    default:
+      return 0;
+  }
+}
+
+function sortCustomers(customers: Demo.Customer[], sorting: SortingState): Demo.Customer[] {
+  if (sorting.length === 0) return customers;
+  return [...customers].sort((a, b) => {
+    for (const sort of sorting) {
+      const cmp = compareCustomersByField(a, b, sort.id);
+      if (cmp !== 0) return sort.desc ? -cmp : cmp;
+    }
+    return 0;
+  });
+}
+
 const STATUS_COLOR: Record<string, string> = {
   qualified: 'teal',
   unqualified: 'red',
@@ -307,55 +380,10 @@ export default function DataGridDemoPage() {
       }
 
       const q = serverGlobalFilter.trim().toLowerCase();
-      let result = customers.filter((c) => {
-        if (q) {
-          const hay = [c.name, c.company, c.country?.name, c.representative?.name, c.status]
-            .filter(Boolean)
-            .join(' ')
-            .toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-
-        for (const filter of serverColumnFilters) {
-          const val = String(filter.value ?? '').trim().toLowerCase();
-          if (!val) continue;
-          if (filter.id === 'name' && !(c.name ?? '').toLowerCase().includes(val)) return false;
-          if (filter.id === 'country' && !(c.country?.name ?? '').toLowerCase().includes(val)) {
-            return false;
-          }
-          if (
-            filter.id === 'representative' &&
-            !(c.representative?.name ?? '').toLowerCase().includes(val)
-          ) {
-            return false;
-          }
-          if (filter.id === 'status' && (c.status ?? '').toLowerCase() !== val) return false;
-        }
-        return true;
-      });
-
-      if (serverSorting.length > 0) {
-        result = [...result].sort((a, b) => {
-          for (const sort of serverSorting) {
-            let cmp = 0;
-            if (sort.id === 'name') {
-              cmp = (a.name ?? '').localeCompare(b.name ?? '');
-            } else if (sort.id === 'country') {
-              cmp = (a.country?.name ?? '').localeCompare(b.country?.name ?? '');
-            } else if (sort.id === 'representative') {
-              cmp = (a.representative?.name ?? '').localeCompare(b.representative?.name ?? '');
-            } else if (sort.id === 'balance') {
-              cmp = Number(a.balance ?? 0) - Number(b.balance ?? 0);
-            } else if (sort.id === 'activity') {
-              cmp = Number(a.activity ?? 0) - Number(b.activity ?? 0);
-            } else if (sort.id === 'status') {
-              cmp = (a.status ?? '').localeCompare(b.status ?? '');
-            }
-            if (cmp !== 0) return sort.desc ? -cmp : cmp;
-          }
-          return 0;
-        });
-      }
+      const filtered = customers.filter((customer) =>
+        matchesCustomerFilters(customer, q, serverColumnFilters)
+      );
+      const result = sortCustomers(filtered, serverSorting);
 
       const start = serverPagination.pageIndex * serverPagination.pageSize;
       setServerResult({

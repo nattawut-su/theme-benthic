@@ -1,4 +1,3 @@
-import React from 'react';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { BenthicProvider, useLayout } from '@/layout/context/layoutcontext';

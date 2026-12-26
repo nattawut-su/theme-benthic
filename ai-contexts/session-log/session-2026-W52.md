@@ -107,3 +107,41 @@
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - หากนำไปใช้ในโปรเจกต์ปลายทาง รัน `pnpm pack:theme` เพื่อสร้าง `.tgz` และติดตั้งร่วมกับ peer dependencies (`@mantine/{core,notifications,modals,spotlight}@^10.0.0-alpha.1`)
 - เมื่อ Mantine v10 ออก stable (`10.0.0`) พิจารณาปรับขั้นต่ำใน `peerDependencies` จาก `^10.0.0-alpha.1` เป็น `^10.0.0`
+
+
+---
+
+## 2026-12-27 — ตั้งค่า Sonar แบบ Local ผ่าน ESLint (`eslint-plugin-sonarjs` + type-aware `projectService`) และแก้จุด Sonar ทั้ง monorepo
+
+### ขอบเขตและเป้าหมาย
+- เปิดใช้ชุดกฎ SonarJS แบบ local ผ่าน ESLint 9 (`eslint-plugin-sonarjs ^4.2.3`) ทั้งใน `packages/theme` (`@nack/theme-benthic`) และ `apps/showcase` (`@nack/showcase`) โดยไม่ต้องตั้ง SonarQube Server
+- เปิด type-aware linting (`parserOptions.projectService: true`) เพื่อให้ `pnpm lint` ตรวจจับกฎ TypeScript ของ Sonar (เช่น `typescript:S6759` / `sonarjs/prefer-read-only-props`) ตรงกับ SonarQube for IDE extension
+- Refactor และแก้จุดที่ ESLint + SonarJS ตรวจพบทั้งหมดให้ `pnpm lint`, `pnpm test` และ `pnpm build` ผ่านทั้งหมดโดยรักษาพฤติกรรมเดิม
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **ขอบเขตและระดับความเข้มงวด**: อนุมัติติดตั้ง `eslint-plugin-sonarjs` ในทั้งสอง workspace (`packages/theme` + `apps/showcase`) พร้อมติดตั้ง `eslint`, `typescript-eslint` และ `eslint-plugin-react-hooks` ใน `packages/theme` โดยใช้ค่าเริ่มต้น `sonarjs.configs.recommended` และอัปเดต `"lint"` ของ `packages/theme` เป็น `tsc --noEmit && eslint .`
+- **Type-aware Sonar Rules**: เปิด `parserOptions.projectService: true` ใน `eslint.config.mjs` ทั้งสอง workspace (จำกัดเฉพาะ `src/**/*.{ts,tsx}` ใน `packages/theme` และ `**/*.{ts,tsx}` ใน `apps/showcase`) เพื่อจับ `sonarjs/prefer-read-only-props` (`typescript:S6759`) และกฎ type-aware อื่นๆ
+- **การแก้โค้ดและบันทึก**: อนุมัติ refactor จุด SonarJS ทั้งหมดใน `packages/theme` และ `apps/showcase`, บันทึก Session Log (`session-2026-W52.md`) และ commit การเปลี่ยนแปลง
+
+### ไฟล์ที่สร้างและแก้ไข
+- **ESLint & Dependencies**: `apps/showcase/package.json`, `apps/showcase/eslint.config.mjs`, `packages/theme/package.json`, `packages/theme/eslint.config.mjs` (สร้างใหม่), `pnpm-lock.yaml`
+- **Theme Package (`packages/theme`)**:
+  - `src/components/data-grid/DataGrid.tsx` (แยก internal hooks/sub-components ลด Cognitive Complexity และลบ nested ternary, ใส่ `Readonly<...>` ให้ props, แก้ `different-types-comparison` และ `function-return-type`)
+  - `src/routing/RoutingContext.tsx`, `src/adapters/next/NextBenthicProvider.tsx`, `src/__tests__/routing.test.tsx` (ใส่ `Readonly<...>` ให้ props)
+  - ลบ unused `import React` ใน `src/layout/{AppConfig,AppFooter,AppMenu,AppMenuitem,AppSidebar,AppSpotlight,AppTopbar,layout}.tsx`, `src/layout/context/menucontext.tsx` และ `src/__tests__/{layout,provider}.test.tsx`
+- **Showcase App (`apps/showcase`)**:
+  - `app/(main)/pages/crud/page.tsx`, `app/(main)/uikit/list/page.tsx`, `app/(main)/uikit/table/page.tsx`, `app/(main)/uikit/tree/page.tsx`, `app/(main)/uikit/data-grid/page.tsx` (ลบ nested ternary, ลด Cognitive Complexity และใส่ `Readonly<...>`)
+  - `app/layout.tsx`, `app/(full-page)/layout.tsx`, `app/(main)/layout.tsx`, `app/(main)/uikit/floatlabel/page.tsx` (ใส่ `Readonly<...>` ให้ props)
+  - `app/(full-page)/auth/login/page.tsx` (เปลี่ยน `React.FormEvent` เป็น `React.SyntheticEvent<HTMLFormElement>`)
+  - `types/demo.d.ts` (ลบ `| undefined` ที่ซ้ำกับ `?`)
+- **Context**: `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน (0 errors, 0 warnings ทั้ง `@nack/theme-benthic` `tsc --noEmit && eslint .` และ `@nack/showcase` `eslint .` ด้วย `projectService: true`)
+- **Unit Tests (`pnpm test`)**: ผ่าน **5/5 files, 21/21 tests** (รวม 8 เคสของ `DataGrid`)
+- **Full Build (`pnpm build`)**: ผ่าน (`@nack/theme-benthic` dual ESM/CJS/DTS + CSS และ `@nack/showcase` Next.js 16.5.3 Turbopack build ครบ **36/36 routes**)
+- **Browser MCP Visual Check & Human Acceptance (`HUMAN_ACCEPTED`)**: `NOT_VERIFIED`
+
+### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
+- หากอนาคตต้องการเชื่อมต่อ SonarQube Server หรือ SonarQube Cloud สามารถเพิ่ม SonarQube MCP Server ใน `~/.gemini/config/mcp_config.json` หรือเพิ่ม `sonar-project.properties` สำหรับ `sonar-scanner` ได้
+- ตรวจหน้าจอจริงในเบราว์เซอร์สำหรับหน้าที่ refactor (`DataGrid`, `/pages/crud`, `/uikit/{data-grid,list,table,tree,floatlabel}`, `/auth/login`) หากต้องการยืนยันด้านภาพเพิ่มเติม

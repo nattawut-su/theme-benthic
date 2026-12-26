@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Divider, Stack } from '@mantine/core';
 import { Home } from 'lucide-react';
 import AppMenuitem from './AppMenuitem';

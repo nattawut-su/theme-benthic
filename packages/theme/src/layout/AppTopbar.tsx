@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { RoutingLink as Link } from '../routing/RoutingContext';
 import {
   ActionIcon,

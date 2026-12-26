@@ -7,11 +7,11 @@ function FloatingTextInput({
   label,
   value,
   onChange,
-}: {
+}: Readonly<{
   label: string;
   value: string;
   onChange: (val: string) => void;
-}) {
+}>) {
   const [focused, setFocused] = useState(false);
   const floating = value.trim().length > 0 || focused;
 

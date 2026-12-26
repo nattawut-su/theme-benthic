@@ -85,7 +85,18 @@ const treeTableRows: TreeRow[] = [
   },
 ];
 
-function LeafIcon({ hasChildren, expanded }: { hasChildren: boolean; expanded: boolean }) {
+function ExpandChevron({
+  hasChildren,
+  expanded,
+}: Readonly<{ hasChildren: boolean; expanded: boolean }>) {
+  if (!hasChildren) return <span className="inline-block w-3.5" />;
+  return expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />;
+}
+
+function LeafIcon({
+  hasChildren,
+  expanded,
+}: Readonly<{ hasChildren: boolean; expanded: boolean }>) {
   if (!hasChildren) return <FileText size={15} />;
   return expanded ? <FolderOpen size={15} /> : <Folder size={15} />;
 }
@@ -102,15 +113,7 @@ export default function TreeDemoPage() {
 
     return (
       <Group gap={6} {...elementProps} py={4}>
-        {hasChildren ? (
-          expanded ? (
-            <ChevronDown size={14} />
-          ) : (
-            <ChevronRight size={14} />
-          )
-        ) : (
-          <span className="inline-block w-3.5" />
-        )}
+        <ExpandChevron hasChildren={hasChildren} expanded={expanded} />
         <Checkbox.Indicator
           checked={checked}
           indeterminate={indeterminate}

@@ -185,9 +185,9 @@ declare namespace Demo {
     // PhotoService
     type Photo = {
         title: string;
-        itemImageSrc?: string | undefined;
-        thumbnailImageSrc?: string | undefined;
-        alt?: string | undefined;
+        itemImageSrc?: string;
+        thumbnailImageSrc?: string;
+        alt?: string;
     };
 
     type Country = {

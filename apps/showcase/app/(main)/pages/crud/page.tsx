@@ -43,6 +43,15 @@ const STATUS_OPTIONS = [
   { value: 'OUTOFSTOCK', label: 'Out of Stock' },
 ];
 
+const INVENTORY_STATUS_COLOR: Record<string, string> = {
+  INSTOCK: 'teal',
+  LOWSTOCK: 'orange',
+};
+
+function getInventoryStatusColor(status?: string): string {
+  return (status && INVENTORY_STATUS_COLOR[status]) || 'red';
+}
+
 function getProductId(product: Demo.Product): string {
   return product.id || product.name;
 }
@@ -216,13 +225,7 @@ export default function CrudPage() {
           <Badge
             size="xs"
             variant="light"
-            color={
-              row.original.inventoryStatus === 'INSTOCK'
-                ? 'teal'
-                : row.original.inventoryStatus === 'LOWSTOCK'
-                  ? 'orange'
-                  : 'red'
-            }
+            color={getInventoryStatusColor(row.original.inventoryStatus)}
           >
             {row.original.inventoryStatus}
           </Badge>

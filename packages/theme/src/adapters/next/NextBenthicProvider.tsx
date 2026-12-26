@@ -11,7 +11,7 @@ import {
 
 export type BenthicProviderProps = Omit<CoreProviderProps, 'router'>;
 
-export function BenthicProvider(props: BenthicProviderProps) {
+export function BenthicProvider(props: Readonly<BenthicProviderProps>) {
   const pathname = usePathname() ?? '/';
   const router = useRouter();
   const adapter = useMemo<BenthicRouter>(

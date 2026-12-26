@@ -1,4 +1,3 @@
-import React from 'react';
 import { describe, expect, it, beforeEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Home, Lock, Settings } from 'lucide-react';

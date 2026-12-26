@@ -8,7 +8,7 @@ const navigate: BenthicRouter['navigate'] = (to, options) => {
   else window.location.assign(to);
 };
 
-function BrowserLink({ href, replace, onClick, ...props }: BenthicLinkProps) {
+function BrowserLink({ href, replace, onClick, ...props }: Readonly<BenthicLinkProps>) {
   return (
     <a
       {...props}
@@ -41,7 +41,7 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('popstate', onChange);
 }
 
-function BrowserRoutingProvider({ children }: { children: ReactNode }) {
+function BrowserRoutingProvider({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = useSyncExternalStore(
     subscribe,
     () => window.location.pathname,
@@ -51,7 +51,10 @@ function BrowserRoutingProvider({ children }: { children: ReactNode }) {
   return <RoutingContext.Provider value={router}>{children}</RoutingContext.Provider>;
 }
 
-export function RoutingProvider({ router, children }: { router?: BenthicRouter; children: ReactNode }) {
+export function RoutingProvider({
+  router,
+  children,
+}: Readonly<{ router?: BenthicRouter; children: ReactNode }>) {
   if (!router) return <BrowserRoutingProvider>{children}</BrowserRoutingProvider>;
   return <RoutingContext.Provider value={router}>{children}</RoutingContext.Provider>;
 }
@@ -60,7 +63,7 @@ export function useRouting() {
   return useContext(RoutingContext);
 }
 
-export function RoutingLink(props: BenthicLinkProps) {
+export function RoutingLink(props: Readonly<BenthicLinkProps>) {
   const { Link } = useRouting();
   return <Link {...props} />;
 }
