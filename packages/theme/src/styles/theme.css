@@ -1,0 +1,286 @@
+/* Benthic Theme CSS Tokens & Mantine v10 Layered Styles */
+/* For React apps with or without Tailwind CSS v4 */
+
+@layer theme, base, mantine, components, utilities;
+
+@import '@mantine/core/styles.layer.css';
+@import '@mantine/notifications/styles.layer.css';
+@import '@mantine/spotlight/styles.layer.css';
+@import '@mantine/charts/styles.layer.css';
+
+@layer mantine {
+  :root {
+    --benthic-main-bg: oklch(0.982 0.004 230);
+    --benthic-surface-bg: oklch(1 0 0);
+    --benthic-sidebar-bg: oklch(1 0 0);
+    --benthic-sidebar-border: var(--mantine-color-default-border);
+    --benthic-topbar-bg: oklch(0.36 0.095 232);
+    --benthic-topbar-fg: oklch(0.99 0 0);
+    --benthic-topbar-muted: oklch(0.99 0 0 / 0.8);
+    --benthic-topbar-hover: oklch(0.99 0 0 / 0.14);
+    --benthic-topbar-border: oklch(0.31 0.09 232);
+  }
+
+  [data-mantine-color-scheme='dark'] {
+    --benthic-main-bg: oklch(0.165 0.015 240);
+    --benthic-surface-bg: var(--mantine-color-dark-7);
+    --benthic-sidebar-bg: oklch(0.185 0.018 240);
+    --benthic-sidebar-border: var(--mantine-color-dark-4);
+    --benthic-topbar-bg: oklch(0.22 0.055 234);
+    --benthic-topbar-fg: oklch(0.96 0.01 230);
+    --benthic-topbar-muted: oklch(0.96 0.01 230 / 0.78);
+    --benthic-topbar-hover: oklch(0.99 0 0 / 0.12);
+    --benthic-topbar-border: oklch(0.28 0.055 234);
+  }
+
+  /* Brand Topbar preset variations */
+  [data-theme-preset='teal'] {
+    --benthic-topbar-bg: oklch(0.43 0.115 182);
+    --benthic-topbar-border: oklch(0.38 0.105 182);
+  }
+  [data-mantine-color-scheme='dark'][data-theme-preset='teal'] {
+    --benthic-topbar-bg: oklch(0.24 0.055 182);
+    --benthic-topbar-border: oklch(0.30 0.055 182);
+  }
+
+  [data-theme-preset='indigo'] {
+    --benthic-topbar-bg: oklch(0.41 0.165 268);
+    --benthic-topbar-border: oklch(0.36 0.155 268);
+  }
+  [data-mantine-color-scheme='dark'][data-theme-preset='indigo'] {
+    --benthic-topbar-bg: oklch(0.23 0.068 268);
+    --benthic-topbar-border: oklch(0.29 0.068 268);
+  }
+
+  [data-theme-preset='green'] {
+    --benthic-topbar-bg: oklch(0.43 0.135 152);
+    --benthic-topbar-border: oklch(0.38 0.125 152);
+  }
+  [data-mantine-color-scheme='dark'][data-theme-preset='green'] {
+    --benthic-topbar-bg: oklch(0.23 0.055 152);
+    --benthic-topbar-border: oklch(0.29 0.055 152);
+  }
+
+  [data-theme-preset='orange'] {
+    --benthic-topbar-bg: oklch(0.52 0.155 52);
+    --benthic-topbar-border: oklch(0.46 0.145 52);
+  }
+  [data-mantine-color-scheme='dark'][data-theme-preset='orange'] {
+    --benthic-topbar-bg: oklch(0.26 0.06 52);
+    --benthic-topbar-border: oklch(0.32 0.06 52);
+  }
+
+  [data-theme-preset='pink'] {
+    --benthic-topbar-bg: oklch(0.46 0.185 358);
+    --benthic-topbar-border: oklch(0.40 0.175 358);
+  }
+  [data-mantine-color-scheme='dark'][data-theme-preset='pink'] {
+    --benthic-topbar-bg: oklch(0.24 0.065 358);
+    --benthic-topbar-border: oklch(0.30 0.065 358);
+  }
+
+  /* Neutral Surface Topbar override */
+  [data-topbar-style='surface'] {
+    --benthic-topbar-bg: var(--benthic-surface-bg);
+    --benthic-topbar-fg: var(--mantine-color-text);
+    --benthic-topbar-muted: var(--mantine-color-dimmed);
+    --benthic-topbar-hover: var(--mantine-color-default-hover);
+    --benthic-topbar-border: var(--mantine-color-default-border);
+  }
+
+  body {
+    background-color: var(--benthic-main-bg);
+    color: var(--mantine-color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .benthic-topbar {
+    background-color: var(--benthic-topbar-bg);
+    color: var(--benthic-topbar-fg);
+    border-bottom: 1px solid var(--benthic-topbar-border);
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+
+  .benthic-topbar-btn {
+    color: var(--benthic-topbar-muted);
+    border-radius: var(--mantine-radius-default);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .benthic-topbar-btn:hover {
+    background-color: var(--benthic-topbar-hover);
+    color: var(--benthic-topbar-fg);
+  }
+
+  .benthic-spotlight-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--mantine-radius-default);
+    border: 1px solid var(--benthic-topbar-hover);
+    background-color: var(--benthic-topbar-hover);
+    color: var(--benthic-topbar-muted);
+    font-size: var(--mantine-font-size-xs);
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .benthic-spotlight-trigger:hover {
+    color: var(--benthic-topbar-fg);
+  }
+
+  .benthic-navbar {
+    background-color: var(--benthic-sidebar-bg);
+    border-right: 1px solid var(--benthic-sidebar-border);
+    transition: width 200ms ease, background-color 180ms ease;
+  }
+
+  .benthic-main {
+    background-color: var(--benthic-main-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .benthic-mini-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--mantine-radius-default);
+    color: var(--mantine-color-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .benthic-mini-item:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .benthic-mini-item[data-active='true'] {
+    background-color: var(--mantine-primary-color-light);
+    color: var(--mantine-primary-color-light-color);
+  }
+
+  .benthic-preset-card {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem;
+    border-radius: var(--mantine-radius-default);
+    border: 1px solid var(--mantine-color-default-border);
+    background-color: transparent;
+    color: var(--mantine-color-text);
+    text-align: left;
+    cursor: pointer;
+    width: 100%;
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+
+  .benthic-preset-card:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .benthic-preset-card[data-active='true'] {
+    border-color: var(--mantine-primary-color-filled);
+    background-color: var(--mantine-primary-color-light);
+    color: var(--mantine-primary-color-light-color);
+  }
+
+  /* Benthic DataGrid */
+  .benthic-datagrid-surface {
+    background-color: var(--benthic-surface-bg);
+  }
+
+  .benthic-datagrid-viewport {
+    border: 1px solid var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-default);
+    overflow: hidden;
+  }
+
+  .benthic-datagrid-scroll {
+    overflow: auto;
+  }
+
+  .benthic-datagrid-thead {
+    background-color: var(--benthic-surface-bg);
+  }
+
+  .benthic-datagrid-filter-row th {
+    background-color: var(--benthic-main-bg);
+    font-weight: 400;
+  }
+
+  .benthic-datagrid-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: inherit;
+    font-size: inherit;
+    color: inherit;
+    cursor: pointer;
+    user-select: none;
+    border-radius: var(--mantine-radius-xs);
+    padding: 0.125rem 0.25rem;
+    margin: -0.125rem -0.25rem;
+    transition: background-color 120ms ease, color 120ms ease;
+  }
+
+  .benthic-datagrid-sort-btn:hover {
+    background-color: var(--mantine-color-default-hover);
+  }
+
+  .benthic-datagrid-sort-btn[data-sorted='true'] {
+    color: var(--mantine-primary-color-filled);
+  }
+
+  .benthic-datagrid-sort-btn[data-align='right'] {
+    justify-content: flex-end;
+  }
+
+  .benthic-datagrid-sort-btn[data-align='center'] {
+    justify-content: center;
+  }
+
+  .benthic-datagrid-sort-icon {
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.65;
+  }
+
+  .benthic-datagrid-sort-btn[data-sorted='true'] .benthic-datagrid-sort-icon {
+    opacity: 1;
+  }
+
+  .benthic-datagrid-row[data-clickable='true'] {
+    cursor: pointer;
+  }
+
+  .benthic-datagrid-row[data-selected='true'] {
+    background-color: var(--mantine-primary-color-light);
+  }
+
+  .benthic-datagrid-row[data-selected='true']:hover {
+    background-color: var(--mantine-primary-color-light-hover);
+  }
+
+  .benthic-datagrid-selection-bar {
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--mantine-radius-default);
+    border: 1px solid var(--mantine-primary-color-light-hover);
+    background-color: var(--mantine-primary-color-light);
+  }
+
+  .benthic-datagrid-empty-icon {
+    color: var(--mantine-color-dimmed);
+  }
+
+  .benthic-datagrid-table[data-density='compact'] td,
+  .benthic-datagrid-table[data-density='compact'] th {
+    font-size: var(--mantine-font-size-xs);
+  }
+}

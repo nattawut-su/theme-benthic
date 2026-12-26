@@ -1,0 +1,98 @@
+'use client';
+import {
+  AlertCircle,
+  Ban,
+  BookOpen,
+  Boxes,
+  CircleOff,
+  CreditCard,
+  FileText,
+  FolderTree,
+  FormInput,
+  Globe,
+  Home,
+  Image as ImageIcon,
+  Layers,
+  List,
+  Lock,
+  Menu as MenuIcon,
+  MessageSquare,
+  MousePointerClick,
+  PanelTop,
+  PieChart,
+  Shapes,
+  Share2,
+  ShieldAlert,
+  Sliders,
+  Sparkles,
+  Square,
+  Table2,
+  TableProperties,
+  Type,
+  Upload,
+  UserCheck,
+} from 'lucide-react';
+import type { AppMenuItem } from '@nack/theme-benthic';
+
+export const showcaseMenu: AppMenuItem[] = [
+  {
+    label: 'Home',
+    items: [{ label: 'Dashboard', icon: <Home size={16} />, to: '/' }],
+  },
+  {
+    label: 'UI Components',
+    items: [
+      { label: 'Form Layout', icon: <FormInput size={16} />, to: '/uikit/formlayout' },
+      { label: 'Input', icon: <Type size={16} />, to: '/uikit/input' },
+      { label: 'Float Label', icon: <Sliders size={16} />, to: '/uikit/floatlabel' },
+      { label: 'Invalid State', icon: <AlertCircle size={16} />, to: '/uikit/invalidstate' },
+      { label: 'Button', icon: <MousePointerClick size={16} />, to: '/uikit/button' },
+      { label: 'Table', icon: <Table2 size={16} />, to: '/uikit/table' },
+      { label: 'Data Grid', icon: <TableProperties size={16} />, to: '/uikit/data-grid', badge: 'NEW' },
+      { label: 'List', icon: <List size={16} />, to: '/uikit/list' },
+      { label: 'Tree', icon: <FolderTree size={16} />, to: '/uikit/tree' },
+      { label: 'Panel', icon: <PanelTop size={16} />, to: '/uikit/panel' },
+      { label: 'Overlay', icon: <Layers size={16} />, to: '/uikit/overlay' },
+      { label: 'Media', icon: <ImageIcon size={16} />, to: '/uikit/media' },
+      { label: 'Menu', icon: <MenuIcon size={16} />, to: '/uikit/menu' },
+      { label: 'Message', icon: <MessageSquare size={16} />, to: '/uikit/message' },
+      { label: 'File', icon: <Upload size={16} />, to: '/uikit/file' },
+      { label: 'Chart', icon: <PieChart size={16} />, to: '/uikit/charts', badge: 'v10' },
+      { label: 'Misc', icon: <Sparkles size={16} />, to: '/uikit/misc' },
+    ],
+  },
+  {
+    label: 'UI Blocks',
+    items: [{ label: 'Free Blocks', icon: <Boxes size={16} />, to: '/blocks', badge: 'NEW' }],
+  },
+  {
+    label: 'Utilities',
+    items: [{ label: 'Lucide Icons', icon: <Shapes size={16} />, to: '/utilities/icons' }],
+  },
+  {
+    label: 'Pages',
+    items: [
+      { label: 'Landing', icon: <Globe size={16} />, to: '/landing' },
+      {
+        label: 'Auth',
+        icon: <Lock size={16} />,
+        items: [
+          { label: 'Login', icon: <UserCheck size={16} />, to: '/auth/login' },
+          { label: 'Error', icon: <Ban size={16} />, to: '/auth/error' },
+          { label: 'Access Denied', icon: <ShieldAlert size={16} />, to: '/auth/access' },
+        ],
+      },
+      { label: 'Crud', icon: <CreditCard size={16} />, to: '/pages/crud' },
+      { label: 'Timeline', icon: <Share2 size={16} />, to: '/pages/timeline' },
+      { label: 'Not Found', icon: <CircleOff size={16} />, to: '/pages/notfound' },
+      { label: 'Empty', icon: <Square size={16} />, to: '/pages/empty' },
+    ],
+  },
+  {
+    label: 'Get Started',
+    items: [
+      { label: 'Documentation', icon: <BookOpen size={16} />, to: '/documentation' },
+      { label: 'Panel Showcase', icon: <FileText size={16} />, to: '/uikit/panel' },
+    ],
+  },
+];

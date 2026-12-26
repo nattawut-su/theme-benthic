@@ -1,0 +1,136 @@
+'use client';
+
+import React, { useContext, useMemo } from 'react';
+import { useRouting } from '../routing/RoutingContext';
+import {
+  Spotlight,
+  type SpotlightActionData,
+  type SpotlightActionGroupData,
+} from '@mantine/spotlight';
+import { Moon, PanelLeft, Search, Settings, Sun } from 'lucide-react';
+import { LayoutContext } from './context/layoutcontext';
+import type { AppMenuItem } from '@/types/layout';
+
+export interface AppSpotlightProps {
+  menuModel?: AppMenuItem[];
+  extraActions?: (SpotlightActionData | SpotlightActionGroupData)[];
+}
+
+function flattenMenuItems(
+  items: AppMenuItem[],
+  groupName: string,
+  navigate: (to: string) => void
+): SpotlightActionData[] {
+  const result: SpotlightActionData[] = [];
+
+  for (const item of items) {
+    if (item.visible === false || item.disabled) continue;
+
+    if (item.to) {
+      result.push({
+        id: `nav-${item.to}-${item.label}`,
+        label: item.label,
+        description: `${groupName} — ${item.to}`,
+        leftSection: item.icon,
+        onClick: () => navigate(item.to!),
+      });
+    }
+
+    if (item.items && item.items.length > 0) {
+      result.push(...flattenMenuItems(item.items, item.label || groupName, navigate));
+    }
+  }
+
+  return result;
+}
+
+const AppSpotlight = ({ menuModel, extraActions }: AppSpotlightProps) => {
+  const { navigate } = useRouting();
+  const { layoutConfig, setLayoutConfig, openConfigSidebar } = useContext(LayoutContext);
+
+  const actions = useMemo<(SpotlightActionData | SpotlightActionGroupData)[]>(() => {
+    const groups: (SpotlightActionData | SpotlightActionGroupData)[] = [];
+
+    if (menuModel && menuModel.length > 0) {
+      for (const rootItem of menuModel) {
+        if (rootItem.visible === false || rootItem.seperator) continue;
+        const navItems = flattenMenuItems(rootItem.items ?? [], rootItem.label, navigate);
+        if (navItems.length > 0) {
+          groups.push({
+            group: rootItem.label,
+            actions: navItems,
+          });
+        }
+      }
+    }
+
+    groups.push({
+      group: 'Theme & Workspace',
+      actions: [
+        {
+          id: 'action-toggle-color-scheme',
+          label: layoutConfig.colorScheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+          description: 'Toggle between light and dark color schemes',
+          leftSection: layoutConfig.colorScheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />,
+          onClick: () =>
+            setLayoutConfig((prev) => ({
+              ...prev,
+              colorScheme: prev.colorScheme === 'dark' ? 'light' : 'dark',
+            })),
+        },
+        {
+          id: 'action-toggle-topbar',
+          label:
+            layoutConfig.topbarStyle === 'brand'
+              ? 'Use Neutral Surface Topbar'
+              : 'Use Brand Colored Topbar',
+          description: 'Switch topbar appearance between brand and surface',
+          leftSection: <PanelLeft size={16} />,
+          onClick: () =>
+            setLayoutConfig((prev) => ({
+              ...prev,
+              topbarStyle: prev.topbarStyle === 'brand' ? 'surface' : 'brand',
+            })),
+        },
+        {
+          id: 'action-open-config',
+          label: 'Open Theme Configurator',
+          description: 'Customize preset, radius, scale, and sidebar mode',
+          leftSection: <Settings size={16} />,
+          onClick: openConfigSidebar,
+        },
+      ],
+    });
+
+    if (extraActions && extraActions.length > 0) {
+      groups.push(...extraActions);
+    }
+
+    return groups;
+  }, [
+    menuModel,
+    extraActions,
+    navigate,
+    layoutConfig.colorScheme,
+    layoutConfig.topbarStyle,
+    setLayoutConfig,
+    openConfigSidebar,
+  ]);
+
+  return (
+    <Spotlight
+      actions={actions}
+      nothingFound="No matching routes or actions..."
+      highlightQuery
+      scrollable
+      maxHeight={420}
+      shortcut={['mod + K', '/']}
+      searchProps={{
+        leftSection: <Search size={18} />,
+        placeholder: 'Search pages, components, or theme actions...',
+      }}
+    />
+  );
+};
+
+export default AppSpotlight;

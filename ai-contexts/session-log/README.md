@@ -1,0 +1,9 @@
+# ดัชนีบันทึก Session (Session Log Index)
+
+ไฟล์บันทึกรายสัปดาห์ใช้รูปแบบ `session-YYYY-Www.md` ตาม ISO week-year (เริ่มต้นวันจันทร์) ให้เพิ่มลิงก์เฉพาะเมื่อสร้างไฟล์บันทึกที่ได้รับอนุมัติอย่างชัดเจนแล้วเท่านั้น
+
+| สัปดาห์ ISO | ไฟล์บันทึก | หัวข้อหลัก |
+|---|---|---|
+| `2026-W52` | [session-2026-W52.md](session-2026-W52.md) | สร้าง monorepo Benthic (`theme-benthic-monorepo`), จัดเตรียม context (`Initialize`), เพิ่ม `DataGrid` (TanStack Table v9) ใน `@nack/theme-benthic`, สร้าง `/uikit/data-grid`, ปรับ `/uikit/table` และย้าย `/pages/crud` |
+
+ห้ามสร้างหรืออัปเดตไฟล์บันทึกรายสัปดาห์โดยอัตโนมัติ ต้องขออนุมัติจากผู้ใช้ก่อนทุกครั้งเมื่อจบช่วงงานสำคัญ

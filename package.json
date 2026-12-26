@@ -1,0 +1,28 @@
+{
+  "name": "theme-benthic-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/showcase dev",
+    "dev:theme": "pnpm --filter @nack/theme-benthic dev",
+    "dev:showcase": "pnpm --filter @nack/showcase dev",
+    "build": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/showcase build",
+    "build:theme": "pnpm --filter @nack/theme-benthic build",
+    "build:showcase": "pnpm --filter @nack/showcase build",
+    "pack:theme": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/theme-benthic pack",
+    "start": "pnpm --filter @nack/showcase start",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @nack/theme-benthic test",
+    "test:theme": "pnpm --filter @nack/theme-benthic test",
+    "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx,css,json,md}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  }
+}

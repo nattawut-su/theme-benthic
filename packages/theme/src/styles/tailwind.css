@@ -1,0 +1,23 @@
+/* Benthic Tailwind CSS v4 Bridge (Opt-in for Tailwind v4 hybrid projects) */
+
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'], [data-mantine-color-scheme='dark'] *));
+
+@theme inline {
+  --color-background: var(--benthic-main-bg);
+  --color-foreground: var(--mantine-color-text);
+  --color-card: var(--benthic-surface-bg);
+  --color-card-foreground: var(--mantine-color-text);
+  --color-primary: var(--mantine-primary-color-filled);
+  --color-primary-light: var(--mantine-primary-color-light);
+  --color-muted-foreground: var(--mantine-color-dimmed);
+  --color-border: var(--mantine-color-default-border);
+  --color-topbar: var(--benthic-topbar-bg);
+  --color-topbar-foreground: var(--benthic-topbar-fg);
+  --color-topbar-border: var(--benthic-topbar-border);
+  --color-sidebar: var(--benthic-sidebar-bg);
+  --color-sidebar-border: var(--benthic-sidebar-border);
+  --radius-sm: var(--mantine-radius-sm);
+  --radius-md: var(--mantine-radius-md);
+  --radius-lg: var(--mantine-radius-lg);
+  --radius-xl: var(--mantine-radius-xl);
+}
