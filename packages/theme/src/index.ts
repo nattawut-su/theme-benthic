@@ -50,34 +50,3 @@ export type {
   ThemePreset,
   TopbarStyle,
 } from './types/layout';
-
-// Data Grid
-export {
-  DataGrid,
-  createDataGridColumnHelper,
-  dataGridFeatures,
-  type DataGridBulkActionsContext,
-  type DataGridColumnDef,
-  type DataGridColumnMeta,
-  type DataGridDensity,
-  type DataGridFeatures,
-  type DataGridFilterOption,
-  type DataGridFilterRowMode,
-  type DataGridLabels,
-  type DataGridProps,
-  type DataGridRow,
-  type DataGridSelectionMode,
-  type DataGridTable,
-} from './components/data-grid';
-export {
-  createColumnHelper,
-  type ColumnDef,
-  type ColumnFiltersState,
-  type ColumnVisibilityState,
-  type OnChangeFn,
-  type PaginationState,
-  type Row,
-  type RowSelectionState,
-  type SortingState,
-  type Updater,
-} from '@tanstack/react-table';

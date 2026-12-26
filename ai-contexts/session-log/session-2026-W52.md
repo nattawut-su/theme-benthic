@@ -145,3 +145,42 @@
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - หากอนาคตต้องการเชื่อมต่อ SonarQube Server หรือ SonarQube Cloud สามารถเพิ่ม SonarQube MCP Server ใน `~/.gemini/config/mcp_config.json` หรือเพิ่ม `sonar-project.properties` สำหรับ `sonar-scanner` ได้
 - ตรวจหน้าจอจริงในเบราว์เซอร์สำหรับหน้าที่ refactor (`DataGrid`, `/pages/crud`, `/uikit/{data-grid,list,table,tree,floatlabel}`, `/auth/login`) หากต้องการยืนยันด้านภาพเพิ่มเติม
+
+
+---
+
+## 2026-12-27 — ย้ายไปใช้ `@mantine/data-grid` โดยตรงใน `apps/showcase`, เพิ่มกฎ Sonar ESLint และทดสอบ Docker
+
+### ขอบเขตและเป้าหมาย
+- ถอด custom `DataGrid` และ `@tanstack/react-table` ออกจาก `@nack/theme-benthic` เพื่อลดภาระการดูแลโค้ดและสอดคล้องกับโครงสร้าง peer dependencies (เหมือน `@mantine/charts`)
+- ติดตั้ง official `@mantine/data-grid` (`10.0.0-alpha.1`) พร้อม TanStack peers ใน `apps/showcase` และย้าย `/uikit/data-grid`, `/pages/crud`, `/uikit/table`, `/documentation`, `globals.css`, `next.config.ts` และเอกสาร/บริบทโครงการทั้งหมด
+- แก้จุด Sonar (`typescript:S6478`, `typescript:S6551`, `typescript:S9383`) และเพิ่มกฎ ESLint ที่ตรงกันใน `eslint.config.mjs` ของทั้งสอง workspace
+- Build และรัน Docker container `theme-benthic` พอร์ต `3000` เพื่อให้ผู้ใช้ทดสอบหน้าจอจริง
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **สถาปัตยกรรม DataGrid**: เลือกใช้ `@mantine/data-grid` โดยตรงในแอปปลายทาง (optional package แบบเดียวกับ `@mantine/charts`) และถอด custom `DataGrid` + `@tanstack/react-table` ออกจาก `packages/theme` พร้อมอนุมัติแก้ไข `package.json`, `tsup.config.ts`, `next.config.ts` และ `pnpm-lock.yaml`
+- **ESLint Rules เพิ่มเติม**: อนุมัติเปิด `@typescript-eslint/no-base-to-string` (`S6551`), `@typescript-eslint/no-floating-promises` (`S9383`) ในทั้งสอง workspace และ `react/no-unstable-nested-components` (`S6478`, `allowAsProps: false`) ใน `apps/showcase`
+- **บันทึกและ Commit**: อนุมัติบันทึก Session Log (`session-2026-W52.md`) และ commit หลังผู้ใช้ทดสอบบน Docker (`http://localhost:3000`) และยืนยันว่าใช้งานได้ปกติ
+
+### ไฟล์ที่สร้าง แก้ไข และลบ
+- **Theme Package (`packages/theme`)**:
+  - ลบ `src/components/data-grid/{DataGrid.tsx,types.ts,index.ts}` และ `src/__tests__/data-grid.test.tsx`
+  - แก้ไข `package.json`, `tsup.config.ts`, `src/index.ts`, `src/styles/theme.css`, `eslint.config.mjs`, `README.md`
+- **Showcase App (`apps/showcase`)**:
+  - แก้ไข `package.json`, `next.config.ts`, `app/globals.css`, `eslint.config.mjs`
+  - ย้าย `app/(main)/uikit/data-grid/page.tsx` และ `app/(main)/pages/crud/page.tsx` มาใช้ `@mantine/data-grid` (`useDataGrid` + `DataGrid` + top-level cell components + `CrudActionsContext`)
+  - อัปเดต `app/(main)/uikit/table/page.tsx` และ `app/(main)/documentation/page.tsx`
+  - ใส่ `void` กำกับ floating promises ใน `app/(main)/page.tsx`, `app/(main)/uikit/list/page.tsx`, `app/(main)/uikit/media/page.tsx`, `app/(main)/pages/crud/page.tsx` และ `app/(main)/uikit/data-grid/page.tsx`
+- **Monorepo Docs, Lockfile & Context**: `README.md`, `pnpm-lock.yaml`, `ai-contexts/project-context.md`, `ai-contexts/project-ui-context.md`, `ai-contexts/project-ui-rules.md`, `ai-contexts/project-plan.md`, `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Theme Build (`pnpm build:theme`)**: ผ่าน (ESM/CJS/DTS + CSS, `dist/index.js` 45.33 KB)
+- **Unit Tests (`pnpm test`)**: ผ่าน **4/4 files, 13/13 tests** (Vitest)
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง `@nack/theme-benthic` และ `@nack/showcase` รวมกฎใหม่ทั้ง 3 ข้อ
+- **Showcase Build (`pnpm build:showcase`)**: ผ่าน (Next.js 16.5.3 Turbopack + TypeScript, สร้างครบ **36/36 routes**)
+- **Docker Build & Runtime**: `docker build -t theme-benthic .` ผ่านและรัน container `theme-benthic` พอร์ต `3000` ตอบกลับ **HTTP 200** บน `/`, `/uikit/data-grid` และ `/pages/crud`
+- **User Runtime Check**: ผู้ใช้ทดสอบในเบราว์เซอร์จริงและยืนยันว่าใช้งานได้ปกติ (`Browser MCP` formal audit ยังเป็น `NOT_VERIFIED`)
+
+### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
+- ติดตาม breaking changes ของ `@mantine/data-grid` และ `@mantine/*` เมื่ออัปเกรดจาก `10.0.0-alpha.1` เป็น beta/stable
+- หยุด container ทดสอบเมื่อเลิกใช้งานด้วย `docker rm -f theme-benthic`

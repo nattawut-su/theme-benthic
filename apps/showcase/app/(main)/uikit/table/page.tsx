@@ -80,8 +80,8 @@ export default function TableDemoPage() {
       >
         <Group justify="space-between" align="center" gap="sm" wrap="wrap">
           <Text size="sm">
-            Use the reusable <strong>DataGrid</strong> component in{' '}
-            <code>@nack/theme-benthic</code> for interactive enterprise grids.
+            Use <strong>DataGrid</strong> from <code>@mantine/data-grid</code> for interactive
+            enterprise grids with sorting, filtering, export, and row selection.
           </Text>
           <Button
             component={Link}

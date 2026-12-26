@@ -16,6 +16,10 @@ const eslintConfig = [
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      '@typescript-eslint/no-base-to-string': 'error',
+      '@typescript-eslint/no-floating-promises': 'error',
+    },
   },
   {
     plugins: {

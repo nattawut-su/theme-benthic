@@ -4,26 +4,25 @@
 
 - ระยะเริ่มต้น (Scaffold & Theme Library v1.0.0): สร้าง monorepo `theme-benthic-monorepo` (`@nack/theme-benthic` บน Mantine v10 alpha + `@nack/showcase` ครบทุกหน้า + Vitest + Docker standalone)
 - แยก routing ของ Next.js ไปที่ `@nack/theme-benthic/next` แล้ว แอป React + Vite ใช้แพ็กเกจหลักและส่ง router ผ่าน Provider ได้
-- เพิ่มคอมโพเนนต์ `DataGrid` (TanStack Table v9 + Mantine v10 `Table`) ใน `@nack/theme-benthic` พร้อมหน้า `/uikit/data-grid`, ปรับ `/uikit/table` และย้าย `/pages/crud` มาใช้ `DataGrid`
+- ใช้ `@mantine/data-grid` (official Mantine v10 + TanStack Table v9) โดยตรงใน `@nack/showcase` สำหรับหน้า `/uikit/data-grid` และ `/pages/crud` และคง `/uikit/table` เป็น Basic Mantine `Table` (ถอด custom `DataGrid` และ `@tanstack/react-table` ออกจาก `@nack/theme-benthic`)
 - ระยะถัดไป (Design Sync / Human Review / Production Hardening): `TODO` (รอยืนยันเป้าหมาย แหล่งดีไซน์ และกำหนดการจากทีม)
 
 ## สถานะหน้าจอปัจจุบัน
 
 | หน้าจอ | ลิงก์ Design | ลำดับความสำคัญ | สถานะ | งานที่ต้องพร้อมก่อน | ผู้รับผิดชอบ |
 |---|---|---|---|---|---|
-| Shared Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppConfig`, `AppSpotlight`) | TODO | TODO | `NOT_VERIFIED` (Vitest 21/21 และ build ผ่าน รอ Browser MCP และ `HUMAN_ACCEPTED`) | ยืนยันแหล่ง Design และ Owner | TODO |
-| Reusable `DataGrid` (`packages/theme/src/components/data-grid/`) | TODO | TODO | `NOT_VERIFIED` (Vitest 8/8, lint และ build ผ่าน รอ Browser MCP และ `HUMAN_ACCEPTED`) | `@tanstack/react-table` v9 + Mantine v10 `Table` | TODO |
+| Shared Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppConfig`, `AppSpotlight`) | TODO | TODO | `NOT_VERIFIED` (รอ Browser MCP และ `HUMAN_ACCEPTED`) | ยืนยันแหล่ง Design และ Owner | TODO |
 | Dashboard (`apps/showcase/app/(main)/page.tsx`) | TODO | TODO | `NOT_VERIFIED` (build ผ่าน; รอ Browser MCP และ `HUMAN_ACCEPTED`) | Shared Layout Shell | TODO |
-| UIKit Showcase 17 หน้า + sub-routes (`apps/showcase/app/(main)/uikit/*` รวม `/uikit/data-grid` และ `/uikit/table`) | TODO | TODO | `NOT_VERIFIED` (build และ lint ผ่าน; รอ Browser MCP และ `HUMAN_ACCEPTED`) | Shared Layout Shell / `DataGrid` | TODO |
-| Blocks / Icons / Pages / Auth / Landing / Docs (`apps/showcase/app/*` รวม `/pages/crud` บน `DataGrid`) | TODO | TODO | `NOT_VERIFIED` (build และ lint ผ่าน; รอ Browser MCP และ `HUMAN_ACCEPTED`) | Shared Layout Shell / Full-Page Layout / `DataGrid` | TODO |
+| UIKit Showcase 17 หน้า + sub-routes (`apps/showcase/app/(main)/uikit/*` รวม `/uikit/data-grid` บน `@mantine/data-grid` และ `/uikit/table`) | TODO | TODO | `NOT_VERIFIED` (รอ Browser MCP และ `HUMAN_ACCEPTED`) | Shared Layout Shell / `@mantine/data-grid` | TODO |
+| Blocks / Icons / Pages / Auth / Landing / Docs (`apps/showcase/app/*` รวม `/pages/crud` บน `@mantine/data-grid`) | TODO | TODO | `NOT_VERIFIED` (รอ Browser MCP และ `HUMAN_ACCEPTED`) | Shared Layout Shell / Full-Page Layout / `@mantine/data-grid` | TODO |
 
 อัปเดตสถานะเมื่อจบงานหรือพักงานในจุดสำคัญ โดยรวมการแก้ tracker เฉพาะจุดไว้ในขอบเขตการเขียนของหน้าจอที่ผ่านการ review หากยังรออนุมัติหรือเป็นงานอ่านอย่างเดียว ให้ส่งต่องานในแชตโดยไม่เขียนไฟล์ คงค่าที่ยังไม่ทราบและข้อมูลหน้าจออื่นไว้ ตารางเดิมใช้คอลัมน์เดิมได้ และเพิ่มข้อมูลต่อไปนี้เป็นคอลัมน์หรือบันทึกแยกรายหน้าจอที่มีลิงก์ถึงกันตามจำเป็น
 
 | หน้าจอ | ขั้นตอนการพัฒนา | สถานะและหลักฐานการตรวจรับโดยคน | ผลตรวจ / NOT_VERIFIED | อุปสรรค / ขั้นตอนถัดไป | แหล่งข้อมูล / หลักฐาน |
 |---|---|---|---|---|---|
-| Shared Layout และ `@nack/theme-benthic` (รวม `DataGrid`) | รองรับ React และ Next.js ผ่าน `/next` + เพิ่ม `DataGrid` (TanStack Table v9) | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | `pnpm test` ผ่าน 21/21 เคส (5 ไฟล์ รวม `data-grid.test.tsx` 8 เคส), `pnpm lint` และ `pnpm build` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, `packages/theme/src/components/data-grid/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
-| React + Vite | ทดสอบไฟล์ .tgz ในแอปชั่วคราวนอก workspace ที่ไม่มี Next.js | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | TypeScript, Vite dev และ production build ผ่านก่อนเพิ่ม `DataGrid` (ผลทดสอบ React + Vite หลังเพิ่ม `DataGrid` ยัง `NOT_VERIFIED`) | ยังไม่มีชุด E2E ถาวรใน repo | [ตัวอย่าง React + Vite](../packages/theme/README.md) |
-| `@nack/showcase` | ใช้ Provider จาก `/next`, เพิ่ม `/uikit/data-grid`, ปรับ `/uikit/table` และย้าย `/pages/crud` มาใช้ `DataGrid` | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | Next.js build สร้าง static pages ครบ 36/36 และ `eslint .` ผ่าน 0 errors | Docker หลังย้ายแพ็กเกจและการตรวจหน้าจอจริงครบทุกหน้ายัง `NOT_VERIFIED` | `apps/showcase/app/`, `Dockerfile` |
+| Shared Layout และ `@nack/theme-benthic` | รองรับ React และ Next.js ผ่าน `/next` (ถอด custom `DataGrid` ออกแล้ว) | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | `pnpm test` ผ่าน 13/13 เคส (4 ไฟล์), `pnpm lint` และ `pnpm build:theme` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
+| React + Vite | ทดสอบไฟล์ .tgz ในแอปชั่วคราวนอก workspace ที่ไม่มี Next.js | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | TypeScript, Vite dev และ production build ผ่านก่อนรอบปรับแพ็กเกจ (ผลทดสอบล่าสุดยัง `NOT_VERIFIED`) | ยังไม่มีชุด E2E ถาวรใน repo | [ตัวอย่าง React + Vite](../packages/theme/README.md) |
+| `@nack/showcase` | ใช้ Provider จาก `/next`, ใช้ `@mantine/data-grid` โดยตรงใน `/uikit/data-grid` และ `/pages/crud`, คง `/uikit/table` เป็น Basic Mantine `Table` | ผู้ใช้ทดสอบ runtime บน Docker ผ่านแล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | Next.js build สร้าง static pages ครบ 36/36, `pnpm lint` ผ่าน 0 errors, Docker พอร์ต 3000 ตอบ HTTP 200 (`/`, `/uikit/data-grid`, `/pages/crud`) | การตรวจ Browser MCP ครบทุกหน้ายัง `NOT_VERIFIED` | `apps/showcase/app/`, `Dockerfile` |
 
 ในการตรวจผ่าน Edge รอบย้ายแพ็กเกจ ทั้งสองแอปเปลี่ยนหน้าด้วยเมนูและ Spotlight ได้ ใช้ Back/Forward ได้ และแสดงเมนูมือถือที่ความกว้าง 390 px ทดสอบเมนูทั้งสามโหมดและการจำค่า Dark, Reef Teal และ Mini Rail หลังรีเฟรชแล้ว การตรวจผ่าน Browser MCP ตามเกณฑ์ทีมและการตรวจครบทั้งหกสียังเป็น `NOT_VERIFIED`
 

@@ -43,7 +43,7 @@ export default function ListDemoPage() {
   const [targetCities, setTargetCities] = useState(['Bangkok', 'Zurich']);
 
   useEffect(() => {
-    ProductService.getProducts().then((data) => setProducts(data.slice(0, 9)));
+    void ProductService.getProducts().then((data) => setProducts(data.slice(0, 9)));
   }, []);
 
   const filtered = useMemo(() => {

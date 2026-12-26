@@ -67,7 +67,7 @@ export default async function ExamplePage() {
 3. **UI Library ที่ติดตั้งจริงใน `package.json` (Mantine v10 ขั้นต่ำ `^10.0.0-alpha.1` — import โดยตรงจาก `@mantine/*`):**
    - Core UI: `@mantine/core` — คำนึงถึง API ของ Mantine v10 เช่น `Grid gap` (แทน `gutter`), `Collapse expanded` (แทน `in`), `Tree store` (แทน `tree`), `NavLink` ที่ไม่มี `href` เรนเดอร์เป็น `<button>`
    - Notifications / Modals / Spotlight / Hooks: import โดยตรงจาก `@mantine/notifications` (`notifications.show`), `@mantine/modals` (`modals.openConfirmModal`), `@mantine/spotlight` (`spotlight.open`), และ `@mantine/hooks` (optional ในแอป)
-   - Data Tables & Charts: `DataGrid` จาก `@nack/theme-benthic`, Mantine `Table` จาก `@mantine/core` และ `@mantine/charts` (optional บน `recharts ^3.11.3`, ต้องโหลด `@mantine/charts/styles.layer.css` ในแอป) — ห้ามวาดกราฟข้อมูลจำลองด้วย static SVG
+   - Data Tables & Charts: `@mantine/data-grid` (optional บน TanStack Table v9, ต้องโหลด `@mantine/data-grid/styles.layer.css` ในแอป), Mantine `Table` จาก `@mantine/core` และ `@mantine/charts` (optional บน `recharts ^3.11.3`, ต้องโหลด `@mantine/charts/styles.layer.css` ในแอป) — ห้ามวาดกราฟข้อมูลจำลองด้วย static SVG
    - Forms & Validation: ใช้ Mantine input props (`error`, `required`); form/validation library เพิ่มเติม (เช่น `@mantine/form` หรือ `react-hook-form` + `zod`): `TODO` (ยังไม่ได้ติดตั้ง)
 4. **Semantic HTML + ARIA primitives:** เมื่อขั้นที่ 1–3 ไม่รองรับ ให้สร้าง component ที่พิมพ์ชนิดชัดเจนด้วย semantic HTML (`<button>`, `<a href>`, `<input>`, `<label>`, `<nav>`, `<main>`) พร้อม ARIA attributes
 
@@ -88,7 +88,7 @@ export default async function ExamplePage() {
 | Stylesheet role | Path สัมพัทธ์จาก repository | Workspace / Package เจ้าของ | ลำดับการโหลด / หลักฐาน |
 |---|---|---|---|
 | CSS token declarations | `packages/theme/src/styles/theme.css` (ส่งออกเป็น `dist/styles.css`) และ `packages/theme/src/theme/presets.ts` (10-shade OKLCH tuple) | `packages/theme` (`@nack/theme-benthic`) | โหลดผ่าน `@import '@nack/theme-benthic/styles.css';` ใน `apps/showcase/app/globals.css` หลัง `@layer theme, base, mantine, components, utilities;` และ `@import 'tailwindcss';` |
-| UI library / theme overrides | `packages/theme/src/styles/theme.css` (`@layer mantine`), `packages/theme/src/styles/tailwind.css` (`dist/tailwind.css`), และ `apps/showcase/app/globals.css` | `packages/theme` และ `apps/showcase` | `styles.css` นำเข้า `@mantine/{core,notifications,spotlight}/styles.layer.css` เข้า `@layer mantine` ส่วน `apps/showcase/app/globals.css` นำเข้า `@mantine/charts/styles.layer.css` เพิ่มเติมแล้วต่อด้วย `tailwind.css` (`@custom-variant dark` + `@theme inline`) |
+| UI library / theme overrides | `packages/theme/src/styles/theme.css` (`@layer mantine`), `packages/theme/src/styles/tailwind.css` (`dist/tailwind.css`), และ `apps/showcase/app/globals.css` | `packages/theme` และ `apps/showcase` | `styles.css` นำเข้า `@mantine/{core,notifications,spotlight}/styles.layer.css` เข้า `@layer mantine` ส่วน `apps/showcase/app/globals.css` นำเข้า `@mantine/charts/styles.layer.css` และ `@mantine/data-grid/styles.layer.css` เพิ่มเติมแล้วต่อด้วย `tailwind.css` (`@custom-variant dark` + `@theme inline`) |
 
 ### แหล่ง Icon และ Custom Assets ของโครงการ
 

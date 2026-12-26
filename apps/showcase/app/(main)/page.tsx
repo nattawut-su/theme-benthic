@@ -57,7 +57,7 @@ export default function DashboardPage() {
   const [products, setProducts] = useState<Demo.Product[]>([]);
 
   useEffect(() => {
-    ProductService.getProductsSmall().then((data) => setProducts(data.slice(0, 5)));
+    void ProductService.getProductsSmall().then((data) => setProducts(data.slice(0, 5)));
   }, []);
 
   const formatCurrency = (value?: number) =>

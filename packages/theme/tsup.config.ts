@@ -12,7 +12,6 @@ const sharedExternal = [
   '@mantine/notifications',
   '@mantine/modals',
   '@mantine/spotlight',
-  '@tanstack/react-table',
   'lucide-react',
 ];
 

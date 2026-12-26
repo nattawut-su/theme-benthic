@@ -24,8 +24,8 @@ export default function MediaDemoPage() {
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
-    ProductService.getProductsSmall().then((data) => setProducts(data.slice(0, 6)));
-    PhotoService.getImages().then((data) => setPhotos(data.slice(0, 6)));
+    void ProductService.getProductsSmall().then((data) => setProducts(data.slice(0, 6)));
+    void PhotoService.getImages().then((data) => setPhotos(data.slice(0, 6)));
   }, []);
 
   const currentPhoto = photos[activeSlide];

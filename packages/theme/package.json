@@ -41,7 +41,6 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@tanstack/react-table": "^9.3.8",
     "clsx": "^2.1.1",
     "lucide-react": "^1.91.0",
     "tailwind-merge": "^3.7.3"

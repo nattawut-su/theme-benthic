@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
       '@mantine/modals',
       '@mantine/spotlight',
       '@mantine/charts',
+      '@mantine/data-grid',
     ],
   },
 };

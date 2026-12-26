@@ -1,6 +1,6 @@
 # @nack/theme-benthic
 
-Benthic React theme package powered natively by **Mantine v10 (`^10.0.0-alpha.1` peer dependencies)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 3 sidebar modes (`static` / `overlay` / `mini` rail with flyouts), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, `DataGrid` (TanStack Table v9), and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
+Benthic React theme package powered natively by **Mantine v10 (`^10.0.0-alpha.1` peer dependencies)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 3 sidebar modes (`static` / `overlay` / `mini` rail with flyouts), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
 
 แพ็กเกจที่ใช้ในแอปคือ `@nack/theme-benthic` ส่วน `theme-benthic-monorepo` เป็นชื่อ workspace ภายในสำหรับพัฒนาและทดสอบ ผู้พัฒนาแพ็กเกจใช้ `pnpm pack:theme` จาก root ของ workspace เพื่อสร้างไฟล์ .tgz
 
@@ -20,15 +20,18 @@ pnpm add @mantine/hooks@^10.0.0-alpha.1
 
 # Charts (also add `@import '@mantine/charts/styles.layer.css';` in your global CSS)
 pnpm add @mantine/charts@^10.0.0-alpha.1 recharts
+
+# Data Grid (also add `@import '@mantine/data-grid/styles.layer.css';` in your global CSS)
+pnpm add @mantine/data-grid@^10.0.0-alpha.1 @mantine/hooks@^10.0.0-alpha.1 @tanstack/react-table @tanstack/match-sorter-utils @tanstack/react-virtual
 ```
 
-Import Mantine UI components, hooks, notifications, modals, spotlight, and charts **directly from `@mantine/*`**. Import Layout Shell, `BenthicProvider`, `DataGrid`, theme presets, routing helpers, and `cn` from `@nack/theme-benthic`.
+Import Mantine UI components, hooks, notifications, modals, spotlight, charts, and data-grid **directly from `@mantine/*`**. Import Layout Shell, `BenthicProvider`, theme presets, routing helpers, and `cn` from `@nack/theme-benthic`.
 
 ## Package Exports
 
 | Entrypoint | Purpose |
 | --- | --- |
-| `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, `DataGrid` (TanStack Table v9 + helper types), Theme Presets, Routing helpers, and `cn` |
+| `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, Theme Presets, Routing helpers, and `cn` |
 | `@nack/theme-benthic/next` | Next.js App Router version of `BenthicProvider` |
 | `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, and `mantineHtmlProps` (no `"use client"`) |
 | `@nack/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` (`core`, `notifications`, `spotlight`) + Benthic tokens (works with or without Tailwind) |
@@ -98,6 +101,7 @@ const nextConfig: NextConfig = {
       '@mantine/modals',
       '@mantine/spotlight',
       '@mantine/charts',
+      '@mantine/data-grid',
     ],
   },
 };
@@ -113,8 +117,9 @@ export default nextConfig;
 @layer theme, base, mantine, components, utilities;
 @import 'tailwindcss';
 @import '@nack/theme-benthic/styles.css';
-/* Optional: only if your app installs @mantine/charts */
+/* Optional: only if your app installs @mantine/charts or @mantine/data-grid */
 @import '@mantine/charts/styles.layer.css';
+@import '@mantine/data-grid/styles.layer.css';
 @import '@nack/theme-benthic/tailwind.css';
 ```
 
@@ -122,8 +127,9 @@ export default nextConfig;
 
 ```css
 @import '@nack/theme-benthic/styles.css';
-/* Optional: only if your app installs @mantine/charts */
+/* Optional: only if your app installs @mantine/charts or @mantine/data-grid */
 @import '@mantine/charts/styles.layer.css';
+@import '@mantine/data-grid/styles.layer.css';
 ```
 
 ### 3. Wrap Root Layout (`app/layout.tsx`)
@@ -180,12 +186,18 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-## DataGrid (`@nack/theme-benthic`)
+## DataGrid (`@mantine/data-grid`)
 
-`DataGrid` combines **TanStack Table v9** with **Mantine v10 `Table`** and Benthic CSS tokens (no Tailwind required). It supports both client-side and server-side (`manualPagination`, `manualSorting`, `manualFiltering`, `rowCount`) modes, debounced global search, toggleable per-column `text`/`select` filters, single/multi sorting, column visibility, row density, `selectionMode` (`'none' | 'single' | 'multi'`), `selectOnRowClick`, `bulkActions`, `rowActions`, `isLoading`/`error`/`onRetry`, and full i18n overrides via `labels`.
+Use the official **`@mantine/data-grid`** package (built on TanStack Table v9) directly in your app when you need sorting, filtering, pagination, column visibility/resizing/menu, CSV/Excel/Print export, row selection, virtualization, or server-side modes. Load `@mantine/data-grid/styles.layer.css` after `@nack/theme-benthic/styles.css`.
 
 ```tsx
-import { DataGrid, type DataGridColumnDef } from '@nack/theme-benthic';
+import {
+  DataGrid,
+  type DataGridColumnDef,
+  selectFilterFn,
+  textFilterFn,
+  useDataGrid,
+} from '@mantine/data-grid';
 
 interface User {
   id: string;
@@ -194,25 +206,32 @@ interface User {
 }
 
 const columns: DataGridColumnDef<User>[] = [
-  { accessorKey: 'name', header: 'Name', meta: { filterVariant: 'text' } },
-  {
-    accessorKey: 'role',
-    header: 'Role',
-    meta: { filterVariant: 'select', filterOptions: ['admin', 'member'] },
-  },
+  { accessorKey: 'name', header: 'Name', filterFn: textFilterFn },
+  { accessorKey: 'role', header: 'Role', filterFn: selectFilterFn },
 ];
 
 export function UsersGrid({ users }: { users: User[] }) {
+  const store = useDataGrid({
+    data: users,
+    columns,
+    getRowId: (row) => row.id,
+    withSorting: true,
+    withFiltering: true,
+    withGlobalFilter: true,
+    withRowSelection: true,
+    pageSize: 10,
+  });
+
   return (
-    <DataGrid
-      data={users}
-      columns={columns}
-      getRowId={(row) => row.id}
-      selectionMode="multi"
-      selectOnRowClick
-      stickyHeader
-      maxHeight={480}
-    />
+    <DataGrid store={store} selectOnRowClick stickyHeader height={480}>
+      <DataGrid.Toolbar>
+        <DataGrid.GlobalFilter />
+        <DataGrid.TextFilter column="name" />
+        <DataGrid.SelectFilter column="role" data={['admin', 'member']} />
+        <DataGrid.ClearFilters />
+      </DataGrid.Toolbar>
+      <DataGrid.Footer />
+    </DataGrid>
   );
 }
 ```
@@ -225,12 +244,12 @@ Copy this snippet into your consumer project's `AGENTS.md`, `CLAUDE.md`, or `.cu
 ## UI Theme & Mantine v10 Rules
 
 - **Package boundaries**:
-  - Import Mantine UI components and APIs directly from `@mantine/core`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight` (required peer dependencies, minimum `^10.0.0-alpha.1`), and optional `@mantine/hooks` / `@mantine/charts` when installed.
-  - Import Benthic Layout Shell (`Layout`, `AppConfig`, `useLayout`), `DataGrid`, theme presets (`createBenthicTheme`), and `cn` from `@nack/theme-benthic`.
+  - Import Mantine UI components and APIs directly from `@mantine/core`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight` (required peer dependencies, minimum `^10.0.0-alpha.1`), and optional `@mantine/hooks`, `@mantine/charts`, or `@mantine/data-grid` when installed.
+  - Import Benthic Layout Shell (`Layout`, `AppConfig`, `useLayout`), theme presets (`createBenthicTheme`), and `cn` from `@nack/theme-benthic`.
   - In Next.js App Router, import `BenthicProvider` from `@nack/theme-benthic/next` and `BenthicColorSchemeScript` / `mantineHtmlProps` from `@nack/theme-benthic/server` (keep Root `app/layout.tsx` as a Server Component).
 - **Styles**:
   - Load `@nack/theme-benthic/styles.css` once (includes Mantine `core`, `notifications`, and `spotlight` layered CSS + Benthic tokens).
-  - If using `@mantine/charts`, also add `@import '@mantine/charts/styles.layer.css';` after `@nack/theme-benthic/styles.css`.
+  - If using `@mantine/charts` or `@mantine/data-grid`, add `@import '@mantine/charts/styles.layer.css';` / `@import '@mantine/data-grid/styles.layer.css';` after `@nack/theme-benthic/styles.css`.
   - For Tailwind CSS v4 hybrid apps, keep `@layer theme, base, mantine, components, utilities;` first and load `@nack/theme-benthic/tailwind.css` after Mantine styles.
 - **Mantine v10 API notes (breaking changes vs v7/v8)**:
   - `Grid` uses `gap` (not `gutter`).
