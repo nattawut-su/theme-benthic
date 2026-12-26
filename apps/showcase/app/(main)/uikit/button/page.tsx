@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { Bell, Bookmark, Check, Download, Heart, Mail, Plus, Search, Trash2, Upload } from 'lucide-react';
 
 export default function ButtonDemoPage() {

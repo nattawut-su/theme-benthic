@@ -15,10 +15,10 @@ import {
   TextInput,
   Title,
   Tooltip,
-  modals,
-  notifications,
-} from '@nack/theme-benthic';
-import { useDisclosure } from '@nack/theme-benthic/hooks';
+} from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
 
 export default function OverlayDemoPage() {
   const [modalOpened, { open: openModal, close: closeModal }] = useDisclosure(false);

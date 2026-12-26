@@ -16,8 +16,8 @@ import {
   Stepper,
   Text,
   Title,
-  spotlight,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
+import { spotlight } from '@mantine/spotlight';
 import { CreditCard, Home, Search, Settings, ShieldCheck, Trash2, User } from 'lucide-react';
 
 export default function MenuDemoPage() {

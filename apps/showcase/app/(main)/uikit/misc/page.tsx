@@ -19,7 +19,7 @@ import {
   Stack,
   Text,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 
 export default function MiscDemoPage() {
   return (

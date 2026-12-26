@@ -10,9 +10,9 @@ import {
   TextInput,
   Title,
   UnstyledButton,
-  notifications,
-} from '@nack/theme-benthic';
-import { useClipboard } from '@nack/theme-benthic/hooks';
+} from '@mantine/core';
+import { useClipboard } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
 import {
   Activity,
   AlertCircle,

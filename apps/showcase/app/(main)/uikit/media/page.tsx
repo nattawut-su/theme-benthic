@@ -12,7 +12,7 @@ import {
   Stack,
   Text,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PhotoService } from '@/demo/service/PhotoService';
 import { ProductService } from '@/demo/service/ProductService';

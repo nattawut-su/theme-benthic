@@ -9,19 +9,16 @@ const sharedExternal = [
   'next/navigation',
   'next/link',
   '@mantine/core',
-  '@mantine/hooks',
   '@mantine/notifications',
   '@mantine/modals',
   '@mantine/spotlight',
-  '@mantine/charts',
   '@tanstack/react-table',
-  'recharts',
   'lucide-react',
 ];
 
 export default defineConfig([
   {
-    entry: ['src/index.ts', 'src/next.ts', 'src/charts.ts', 'src/hooks.ts'],
+    entry: ['src/index.ts', 'src/next.ts'],
     format: ['esm', 'cjs'],
     dts: true,
     sourcemap: true,

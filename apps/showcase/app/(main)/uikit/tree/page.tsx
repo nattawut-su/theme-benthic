@@ -15,7 +15,7 @@ import {
   useTree,
   type RenderTreeNodePayload,
   type TreeNodeData,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { ChevronDown, ChevronRight, FileText, Folder, FolderOpen } from 'lucide-react';
 
 const treeData: TreeNodeData[] = [

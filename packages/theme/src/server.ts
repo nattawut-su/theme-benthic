@@ -11,5 +11,5 @@ export function BenthicColorSchemeScript(props: ColorSchemeScriptProps) {
   });
 }
 
-export { ColorSchemeScript, mantineHtmlProps };
+export { mantineHtmlProps };
 export type { ColorSchemeScriptProps };

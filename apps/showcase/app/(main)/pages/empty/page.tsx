@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, Stack, Text, Title } from '@nack/theme-benthic';
+import { Card, Stack, Text, Title } from '@mantine/core';
 
 export default function EmptyPage() {
   return (

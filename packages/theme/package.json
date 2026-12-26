@@ -1,7 +1,7 @@
 {
   "name": "@nack/theme-benthic",
   "version": "1.0.0",
-  "description": "Benthic React theme and AppShell for Mantine v10 alpha with an optional Next.js App Router adapter",
+  "description": "Benthic React theme and AppShell for Mantine v10 peer dependencies with an optional Next.js App Router adapter",
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -19,16 +19,6 @@
       "types": "./dist/server.d.ts",
       "import": "./dist/server.js",
       "require": "./dist/server.cjs"
-    },
-    "./charts": {
-      "types": "./dist/charts.d.ts",
-      "import": "./dist/charts.js",
-      "require": "./dist/charts.cjs"
-    },
-    "./hooks": {
-      "types": "./dist/hooks.d.ts",
-      "import": "./dist/hooks.js",
-      "require": "./dist/hooks.cjs"
     },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
@@ -51,24 +41,25 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@mantine/charts": "10.0.0-alpha.1",
-    "@mantine/core": "10.0.0-alpha.1",
-    "@mantine/hooks": "10.0.0-alpha.1",
-    "@mantine/modals": "10.0.0-alpha.1",
-    "@mantine/notifications": "10.0.0-alpha.1",
-    "@mantine/spotlight": "10.0.0-alpha.1",
     "@tanstack/react-table": "^9.3.8",
     "clsx": "^2.1.1",
     "lucide-react": "^1.91.0",
-    "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3"
   },
   "peerDependencies": {
+    "@mantine/core": "^10.0.0-alpha.1",
+    "@mantine/modals": "^10.0.0-alpha.1",
+    "@mantine/notifications": "^10.0.0-alpha.1",
+    "@mantine/spotlight": "^10.0.0-alpha.1",
     "next": ">=15.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
   },
   "devDependencies": {
+    "@mantine/core": "10.0.0-alpha.1",
+    "@mantine/modals": "10.0.0-alpha.1",
+    "@mantine/notifications": "10.0.0-alpha.1",
+    "@mantine/spotlight": "10.0.0-alpha.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.3.0",
     "@types/node": "^22.15.0",

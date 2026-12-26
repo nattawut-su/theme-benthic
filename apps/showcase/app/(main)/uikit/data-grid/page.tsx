@@ -8,7 +8,6 @@ import {
   Button,
   Card,
   Code,
-  DataGrid,
   Group,
   Progress,
   SegmentedControl,
@@ -18,7 +17,10 @@ import {
   Text,
   Title,
   Tooltip,
-  notifications,
+} from '@mantine/core';
+import { notifications } from '@mantine/notifications';
+import {
+  DataGrid,
   type ColumnFiltersState,
   type DataGridColumnDef,
   type DataGridLabels,

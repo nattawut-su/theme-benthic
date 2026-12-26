@@ -66,3 +66,44 @@
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - ตรวจหน้าจอจริงในเบราว์เซอร์สำหรับ `/uikit/data-grid` (ทั้ง 3 แท็บ: Enterprise Client-Side, Select on Row Click, Server-Side & Async + Thai i18n), `/uikit/table` และ `/pages/crud` ใน Light/Dark mode และทุก preset
 - บันทึกผลตรวจ Browser MCP และ `HUMAN_ACCEPTED` ใน `ai-contexts/project-plan.md` เมื่อตรวจรับแล้ว
+
+---
+
+## 2026-12-27 — แยก Mantine v10 เป็น `peerDependencies` (`^10.0.0-alpha.1`), ลบ Mantine re-exports และปรับ `apps/showcase` + เอกสาร AI Guide
+
+### ขอบเขตและเป้าหมาย
+- แยกบทบาท `@nack/theme-benthic` ให้รับผิดชอบเฉพาะ Theme, Layout Shell, `BenthicProvider`, `DataGrid`, Routing และ CSS Tokens โดยให้โปรเจกต์ปลายทาง (และ AI coding agent) ติดตั้งและ import Mantine จาก `@mantine/*` โดยตรงตามมาตรฐาน ecosystem
+- กำหนดเวอร์ชันขั้นต่ำของ Mantine v10 (`^10.0.0-alpha.1`) ใน `peerDependencies` และตัดแพ็กเกจ optional (`@mantine/hooks`, `@mantine/charts`, `recharts`) ออกจากแพ็กเกจธีม
+- ปรับ `apps/showcase`, `packages/theme/README.md`, `README.md`, `ai-contexts/*` และ `pnpm-lock.yaml` ให้สอดคล้องทั้งหมด
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **Versioning & Breaking Change**: ทำ Clean cut ทันทีและคงเวอร์ชัน `1.0.0`
+- **Dependencies (`packages/theme/package.json`)**:
+  - ย้าย `@mantine/core`, `@mantine/modals`, `@mantine/notifications`, `@mantine/spotlight` ไปเป็น required `peerDependencies` (`^10.0.0-alpha.1`) และเพิ่มไว้ใน `devDependencies` (`10.0.0-alpha.1`) สำหรับ build/test ใน workspace
+  - ถอด `@mantine/hooks`, `@mantine/charts`, `recharts` ออกจากแพ็กเกจธีม (ให้แอปปลายทางลงเองเมื่อใช้งาน)
+  - คง `@tanstack/react-table`, `lucide-react`, `clsx`, `tailwind-merge` ใน `dependencies` ของธีม (และคง re-export helper/types ของ TanStack Table สำหรับ `DataGrid`)
+- **Entrypoints & `tsup.config.ts`**:
+  - ลบ Mantine re-exports ออกจาก `packages/theme/src/index.ts`
+  - ลบ `packages/theme/src/charts.ts` และ `packages/theme/src/hooks.ts` พร้อมลบ `./charts` และ `./hooks` ออกจาก `exports` และ `tsup.config.ts`
+  - ใน `packages/theme/src/server.ts` คง `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `type ColorSchemeScriptProps` และลบ re-export `ColorSchemeScript` ออก
+- **CSS Architecture**:
+  - ลบ `@import '@mantine/charts/styles.layer.css';` ออกจาก `packages/theme/src/styles/theme.css` (คง `core`, `notifications`, `spotlight` + Benthic tokens)
+  - เพิ่ม `@import '@mantine/charts/styles.layer.css';` ใน `apps/showcase/app/globals.css` หลัง `@nack/theme-benthic/styles.css` และก่อน `@nack/theme-benthic/tailwind.css`
+- **เอกสาร & Session Log**: เพิ่มหัวข้อ **AI Coding Guide / Consumer Rules** ใน `packages/theme/README.md`, อัปเดต `README.md` และ `ai-contexts/*`, และได้รับอนุมัติบันทึก Session Log (`session-2026-W52.md`) พร้อม commit หลังผู้ใช้เปิดตรวจสอบในเบราว์เซอร์แล้วใช้งานได้ปกติ
+
+### ไฟล์ที่สร้าง แก้ไข และลบ
+- **Theme Package (`packages/theme`)**: แก้ไข `package.json`, `tsup.config.ts`, `README.md`, `src/index.ts`, `src/server.ts`, `src/styles/theme.css`; ลบ `src/charts.ts`, `src/hooks.ts`
+- **Showcase App (`apps/showcase`)**: แก้ไข `app/globals.css`, `app/(main)/documentation/page.tsx` และย้าย imports ใน 32 ไฟล์ภายใต้ `app/(main)/*` และ `app/(full-page)/*` ไป import จาก `@mantine/{core,hooks,charts,notifications,modals,spotlight}` โดยตรง
+- **Monorepo Docs, Lockfile & Context**: `README.md`, `pnpm-lock.yaml`, `ai-contexts/project-context.md`, `ai-contexts/project-ui-context.md`, `ai-contexts/project-ui-rules.md`, `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Dependency Sync (`pnpm install`)**: ผ่าน (0 unmet peer dependency warnings)
+- **Full Build (`pnpm build`)**: ผ่าน (`@nack/theme-benthic` สร้างเฉพาะ `index`, `next`, `server`, `styles.css`, `tailwind.css`; `@nack/showcase` Next.js 16.5.3 build ครบ **36/36 routes**)
+- **Unit Tests (`pnpm test`)**: ผ่าน **5/5 files, 21/21 tests**
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน (`tsc --noEmit` ใน `packages/theme` และ `eslint .` ใน `apps/showcase` 0 errors, 0 warnings)
+- **Cleanliness Check**: ไม่เหลือ import `@nack/theme-benthic/(charts|hooks)` ใน `apps/showcase/` และ `packages/theme/src/`, ไม่มี `charts.*`/`hooks.*` ใน `dist/`, และ `dist/styles.css` ไม่มี `@mantine/charts/styles.layer.css`
+- **User Runtime Check**: ผู้ใช้เปิดดูหน้าจอจริงและยืนยันว่าใช้งานได้ปกติ
+
+### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
+- หากนำไปใช้ในโปรเจกต์ปลายทาง รัน `pnpm pack:theme` เพื่อสร้าง `.tgz` และติดตั้งร่วมกับ peer dependencies (`@mantine/{core,notifications,modals,spotlight}@^10.0.0-alpha.1`)
+- เมื่อ Mantine v10 ออก stable (`10.0.0`) พิจารณาปรับขั้นต่ำใน `peerDependencies` จาก `^10.0.0-alpha.1` เป็น `^10.0.0`

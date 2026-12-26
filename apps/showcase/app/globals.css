@@ -1,4 +1,5 @@
 @layer theme, base, mantine, components, utilities;
 @import 'tailwindcss';
 @import '@nack/theme-benthic/styles.css';
+@import '@mantine/charts/styles.layer.css';
 @import '@nack/theme-benthic/tailwind.css';

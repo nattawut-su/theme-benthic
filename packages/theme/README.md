@@ -1,19 +1,37 @@
 # @nack/theme-benthic
 
-Benthic React theme package powered natively by **Mantine v10 Alpha (`10.0.0-alpha.1`)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 3 sidebar modes (`static` / `overlay` / `mini` rail with flyouts), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, `Charts`, and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
+Benthic React theme package powered natively by **Mantine v10 (`^10.0.0-alpha.1` peer dependencies)** with a responsive `AppShell` layout shell, 6 OKLCH presets, 3 sidebar modes (`static` / `overlay` / `mini` rail with flyouts), built-in `Spotlight` (`Ctrl+K`), `Notifications`, `Modals`, `DataGrid` (TanStack Table v9), and split CSS exports for both standard and Tailwind CSS v4 hybrid projects.
 
 แพ็กเกจที่ใช้ในแอปคือ `@nack/theme-benthic` ส่วน `theme-benthic-monorepo` เป็นชื่อ workspace ภายในสำหรับพัฒนาและทดสอบ ผู้พัฒนาแพ็กเกจใช้ `pnpm pack:theme` จาก root ของ workspace เพื่อสร้างไฟล์ .tgz
+
+## Installation & Peer Dependencies
+
+Install `@nack/theme-benthic` together with its required Mantine v10 peer dependencies (minimum **`^10.0.0-alpha.1`**):
+
+```bash
+pnpm add @nack/theme-benthic @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
+```
+
+Optional Mantine packages (install only when your app uses them):
+
+```bash
+# Hooks
+pnpm add @mantine/hooks@^10.0.0-alpha.1
+
+# Charts (also add `@import '@mantine/charts/styles.layer.css';` in your global CSS)
+pnpm add @mantine/charts@^10.0.0-alpha.1 recharts
+```
+
+Import Mantine UI components, hooks, notifications, modals, spotlight, and charts **directly from `@mantine/*`**. Import Layout Shell, `BenthicProvider`, `DataGrid`, theme presets, routing helpers, and `cn` from `@nack/theme-benthic`.
 
 ## Package Exports
 
 | Entrypoint | Purpose |
 | --- | --- |
-| `@nack/theme-benthic` | Layout Shell, `BenthicProvider`, `DataGrid` (TanStack Table v9), Theme Presets, `cn`, and direct Mantine v10 (`core`, `notifications`, `modals`, `spotlight`) re-exports |
+| `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, `DataGrid` (TanStack Table v9 + helper types), Theme Presets, Routing helpers, and `cn` |
 | `@nack/theme-benthic/next` | Next.js App Router version of `BenthicProvider` |
-| `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript` and `mantineHtmlProps` (no `"use client"`) |
-| `@nack/theme-benthic/charts` | Direct re-exports from `@mantine/charts` |
-| `@nack/theme-benthic/hooks` | Direct re-exports from `@mantine/hooks` |
-| `@nack/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` + Benthic tokens (works with or without Tailwind) |
+| `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, and `mantineHtmlProps` (no `"use client"`) |
+| `@nack/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` (`core`, `notifications`, `spotlight`) + Benthic tokens (works with or without Tailwind) |
 | `@nack/theme-benthic/tailwind.css` | Opt-in Tailwind CSS v4 `@theme inline` + `@custom-variant dark` bridge |
 
 ## Migration from @nack/theme-next-benthic
@@ -32,7 +50,8 @@ For SPA navigation, install React Router 7 in the app and pass a `BenthicRouter`
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, useLocation, useNavigate } from 'react-router';
-import { BenthicProvider, Layout, Title, type BenthicLinkProps } from '@nack/theme-benthic';
+import { Title } from '@mantine/core';
+import { BenthicProvider, Layout, type BenthicLinkProps } from '@nack/theme-benthic';
 import '@nack/theme-benthic/styles.css';
 
 function RouterLink({ href, ...props }: BenthicLinkProps) {
@@ -94,6 +113,8 @@ export default nextConfig;
 @layer theme, base, mantine, components, utilities;
 @import 'tailwindcss';
 @import '@nack/theme-benthic/styles.css';
+/* Optional: only if your app installs @mantine/charts */
+@import '@mantine/charts/styles.layer.css';
 @import '@nack/theme-benthic/tailwind.css';
 ```
 
@@ -101,6 +122,8 @@ export default nextConfig;
 
 ```css
 @import '@nack/theme-benthic/styles.css';
+/* Optional: only if your app installs @mantine/charts */
+@import '@mantine/charts/styles.layer.css';
 ```
 
 ### 3. Wrap Root Layout (`app/layout.tsx`)
@@ -192,4 +215,26 @@ export function UsersGrid({ users }: { users: User[] }) {
     />
   );
 }
+```
+
+## AI Coding Guide / Consumer Rules
+
+Copy this snippet into your consumer project's `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` so AI coding assistants use `@nack/theme-benthic` and Mantine v10 accurately:
+
+```markdown
+## UI Theme & Mantine v10 Rules
+
+- **Package boundaries**:
+  - Import Mantine UI components and APIs directly from `@mantine/core`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight` (required peer dependencies, minimum `^10.0.0-alpha.1`), and optional `@mantine/hooks` / `@mantine/charts` when installed.
+  - Import Benthic Layout Shell (`Layout`, `AppConfig`, `useLayout`), `DataGrid`, theme presets (`createBenthicTheme`), and `cn` from `@nack/theme-benthic`.
+  - In Next.js App Router, import `BenthicProvider` from `@nack/theme-benthic/next` and `BenthicColorSchemeScript` / `mantineHtmlProps` from `@nack/theme-benthic/server` (keep Root `app/layout.tsx` as a Server Component).
+- **Styles**:
+  - Load `@nack/theme-benthic/styles.css` once (includes Mantine `core`, `notifications`, and `spotlight` layered CSS + Benthic tokens).
+  - If using `@mantine/charts`, also add `@import '@mantine/charts/styles.layer.css';` after `@nack/theme-benthic/styles.css`.
+  - For Tailwind CSS v4 hybrid apps, keep `@layer theme, base, mantine, components, utilities;` first and load `@nack/theme-benthic/tailwind.css` after Mantine styles.
+- **Mantine v10 API notes (breaking changes vs v7/v8)**:
+  - `Grid` uses `gap` (not `gutter`).
+  - `Collapse` uses `expanded` (not `in`).
+  - `Tree` uses `store` (not `tree`).
+  - `NavLink` without `href` renders a `<button>` by default.
 ```

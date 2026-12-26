@@ -13,7 +13,7 @@ import {
   Table,
   Text,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { ArrowRight, TableProperties } from 'lucide-react';
 
 interface OceanZone {

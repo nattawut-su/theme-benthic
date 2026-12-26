@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Button, Card, Group, Stack, Text, Title } from '@nack/theme-benthic';
+import { Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 
 export default function MenuConfirmationPage() {
   return (

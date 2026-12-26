@@ -5,7 +5,6 @@ import {
   ActionIcon,
   Badge,
   Button,
-  DataGrid,
   Group,
   Modal,
   NumberInput,
@@ -16,11 +15,10 @@ import {
   Textarea,
   TextInput,
   Title,
-  modals,
-  notifications,
-  type DataGridColumnDef,
-  type RowSelectionState,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
+import { modals } from '@mantine/modals';
+import { notifications } from '@mantine/notifications';
+import { DataGrid, type DataGridColumnDef, type RowSelectionState } from '@nack/theme-benthic';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { ProductService } from '@/demo/service/ProductService';
 import type { Demo } from '@/types/demo';

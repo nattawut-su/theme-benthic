@@ -14,7 +14,7 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nack/theme-benth
 - **Mantine v10 `AppShell` Layout**: Ready-to-use `Layout`, `AppTopbar`, `AppSidebar`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, and `AppSpotlight` built purely with Mantine Style Props + standard CSS (consumers do not need Tailwind `@source`).
 - **3 Sidebar Modes**: `static` (collapsible desktop sidebar), `overlay` (slide-over drawer), and `mini` (narrow icon rail with `Tooltip` labels and `Menu` flyouts for nested submenus).
 - **Runtime Theme Configurator with Persistence**: Switch between **6 OKLCH color presets** (custom deep-sea `benthic` + Mantine v10 `teal`, `indigo`, `green`, `orange`, `pink`), **Light / Dark / Auto color scheme**, **Brand / Surface topbar style**, **UI scale (`12`–`16`)**, **Border radius (`xs`–`xl`)**, and **Sidebar mode** — automatically persisted to `localStorage`.
-- **Full Mantine v10 Ecosystem Included**: Ships `@mantine/core`, `@mantine/hooks`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight`, and `@mantine/charts` (`recharts`) out of the box with dedicated `/server`, `/charts`, and `/hooks` subpaths.
+- **Clean Mantine v10 Peer Architecture (`^10.0.0-alpha.1`)**: `@nack/theme-benthic` focuses on Layout Shell, Providers, `DataGrid`, presets, and CSS tokens while declaring `@mantine/{core,notifications,modals,spotlight}` as peer dependencies (`^10.0.0-alpha.1`). Consumer apps import Mantine components directly from `@mantine/*` and add optional packages like `@mantine/hooks` or `@mantine/charts` only when needed.
 - **Split CSS Exports**:
   - `@nack/theme-benthic/styles.css` — standard layered CSS for React projects (with or without Tailwind).
   - `@nack/theme-benthic/tailwind.css` — opt-in Tailwind CSS v4 `@theme inline` + `@custom-variant dark` bridge.
@@ -44,11 +44,9 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nack/theme-benth
 │       │   ├── lib/           # cn utility
 │       │   ├── types/         # TypeScript definitions
 │       │   ├── __tests__/     # Vitest unit tests
-│       │   ├── index.ts       # React entrypoint
+│       │   ├── index.ts       # React entrypoint (Layout, Provider, DataGrid, Presets)
 │       │   ├── next.ts        # Next.js App Router provider
-│       │   ├── server.ts      # RSC-safe entrypoint (BenthicColorSchemeScript)
-│       │   ├── charts.ts      # @mantine/charts entrypoint
-│       │   └── hooks.ts       # @mantine/hooks entrypoint
+│       │   └── server.ts      # RSC-safe entrypoint (BenthicColorSchemeScript, mantineHtmlProps)
 │       ├── README.md
 │       ├── tsup.config.ts
 │       ├── vitest.config.ts
@@ -117,7 +115,7 @@ docker run -p 3000:3000 theme-benthic
 | Next.js | Showcase ใช้ `^16.5.1` ส่วนธีมกำหนด optional peer `>=15.0.0` สำหรับ `/next` (`effective_version: NOT_VERIFIED` จาก lockfile) | `apps/showcase/package.json`, `apps/showcase/next.config.ts` |
 | React / React DOM | `^19.3.1` (`peerDependencies`: `^19.2.0`; `effective_version: NOT_VERIFIED`) | `apps/showcase/package.json`, `packages/theme/package.json` |
 | TypeScript | `^5.8.3` (`"strict": true`; `effective_version: NOT_VERIFIED`) | `package.json`, `apps/showcase/tsconfig.json`, `packages/theme/tsconfig.json` |
-| UI Component Library | `@nack/theme-benthic` (`workspace:*`) บน Mantine v10 Alpha (`@mantine/core`, `@mantine/hooks`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight`, `@mantine/charts` ประกาศ `10.0.0-alpha.1` + `recharts ^3.11.3`); ยังไม่มี Storybook | `packages/theme/package.json`, `apps/showcase/package.json` |
+| UI Component Library | `@nack/theme-benthic` (`workspace:*`) บน Mantine v10 Alpha (`peerDependencies`: `@mantine/{core,notifications,modals,spotlight}` `^10.0.0-alpha.1`; Showcase ลงครบทั้ง `core`, `hooks`, `notifications`, `modals`, `spotlight`, `charts` ที่ `10.0.0-alpha.1` + `recharts ^3.11.3`); ยังไม่มี Storybook | `packages/theme/package.json`, `apps/showcase/package.json` |
 | Styling / CSS | Mantine v10 layered CSS (`styles.layer.css` + OKLCH) ร่วมกับ Tailwind CSS `^4.1.0` (`@tailwindcss/postcss ^4.1.0`, `postcss-preset-mantine ^1.18.0`, `postcss-simple-vars ^7.0.1`) | `apps/showcase/postcss.config.mjs`, `apps/showcase/app/globals.css`, `packages/theme/src/styles/theme.css`, `packages/theme/src/styles/tailwind.css` |
 | Testing & Lint | Vitest `^3.1.0` + `@testing-library/react ^16.3.0` (`packages/theme`), ESLint `^9.25.0` + `eslint-config-next ^16.5.1` (`apps/showcase`), Prettier `^3.5.3` | `package.json`, `packages/theme/vitest.config.ts`, `apps/showcase/eslint.config.mjs` |
 

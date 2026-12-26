@@ -16,8 +16,8 @@ import {
   Tabs,
   Text,
   Title,
-} from '@nack/theme-benthic';
-import { useDisclosure } from '@nack/theme-benthic/hooks';
+} from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { Layers, LayoutGrid, Settings } from 'lucide-react';
 
 export default function PanelDemoPage() {

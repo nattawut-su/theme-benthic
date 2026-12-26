@@ -13,7 +13,7 @@ import {
   Text,
   ThemeIcon,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { Check, Cpu, Globe, Lock, Shield, Sparkles, Zap } from 'lucide-react';
 import BlockViewer from '@/demo/components/BlockViewer';
 

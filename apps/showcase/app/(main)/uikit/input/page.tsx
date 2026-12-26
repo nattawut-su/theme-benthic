@@ -25,7 +25,7 @@ import {
   Textarea,
   TextInput,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { Mail, Search, User } from 'lucide-react';
 
 export default function InputDemoPage() {

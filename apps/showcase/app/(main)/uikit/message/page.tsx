@@ -10,8 +10,8 @@ import {
   Stack,
   Text,
   Title,
-  notifications,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { AlertCircle, AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 
 export default function MessageDemoPage() {

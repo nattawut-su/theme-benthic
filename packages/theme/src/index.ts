@@ -81,35 +81,3 @@ export {
   type SortingState,
   type Updater,
 } from '@tanstack/react-table';
-
-// Direct Mantine v10 API Re-exports
-export * from '@mantine/core';
-export {
-  Notifications,
-  notifications,
-  showNotification,
-  hideNotification,
-  updateNotification,
-  cleanNotifications,
-  cleanNotificationsQueue,
-  type NotificationData,
-  type NotificationsProps,
-} from '@mantine/notifications';
-export {
-  ModalsProvider,
-  modals,
-  openModal,
-  openConfirmModal,
-  openContextModal,
-  closeModal,
-  closeAllModals,
-  useModals,
-} from '@mantine/modals';
-export {
-  Spotlight,
-  spotlight,
-  createSpotlight,
-  type SpotlightProps,
-  type SpotlightActionData,
-  type SpotlightActionGroupData,
-} from '@mantine/spotlight';

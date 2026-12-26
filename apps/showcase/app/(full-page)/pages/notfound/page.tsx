@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Badge, Button, Card, Container, Group, Stack, Text, Title } from '@nack/theme-benthic';
+import { Badge, Button, Card, Container, Group, Stack, Text, Title } from '@mantine/core';
 
 export default function NotFoundPage() {
   return (

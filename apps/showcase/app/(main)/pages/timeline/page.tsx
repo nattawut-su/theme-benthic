@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Badge, Card, Grid, Group, Stack, Text, Timeline, Title } from '@nack/theme-benthic';
+import { Badge, Card, Grid, Group, Stack, Text, Timeline, Title } from '@mantine/core';
 import { CheckCircle2, Package, ShoppingCart, Truck } from 'lucide-react';
 
 const events = [

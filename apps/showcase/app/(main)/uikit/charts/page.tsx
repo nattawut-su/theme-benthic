@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Card, Grid, Group, Stack, Text, Title } from '@nack/theme-benthic';
+import { Card, Grid, Group, Stack, Text, Title } from '@mantine/core';
 import {
   AreaChart,
   BarChart,
@@ -10,7 +10,7 @@ import {
   PieChart,
   RadarChart,
   Sparkline,
-} from '@nack/theme-benthic/charts';
+} from '@mantine/charts';
 
 const monthlyData = [
   { month: 'Jan', Smartphones: 1200, Laptops: 900, Tablets: 200 },

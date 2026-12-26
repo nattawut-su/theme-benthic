@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Card, Grid, Select, Stack, Text, Textarea, TextInput, Title } from '@nack/theme-benthic';
+import { Card, Grid, Select, Stack, Text, Textarea, TextInput, Title } from '@mantine/core';
 
 function FloatingTextInput({
   label,

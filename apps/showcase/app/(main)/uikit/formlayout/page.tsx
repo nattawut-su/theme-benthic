@@ -13,8 +13,8 @@ import {
   Textarea,
   TextInput,
   Title,
-  notifications,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 
 export default function FormLayoutPage() {
   const [state, setState] = useState<string | null>('Arizona');

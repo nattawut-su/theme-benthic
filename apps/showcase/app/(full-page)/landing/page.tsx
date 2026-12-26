@@ -14,7 +14,7 @@ import {
   Text,
   ThemeIcon,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 import { useLayout } from '@nack/theme-benthic';
 import { Layers, Palette, Search, Settings, Shield, Sparkles, Waves } from 'lucide-react';
 

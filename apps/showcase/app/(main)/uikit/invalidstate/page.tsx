@@ -15,7 +15,7 @@ import {
   Textarea,
   TextInput,
   Title,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
 
 export default function InvalidStatePage() {
   return (

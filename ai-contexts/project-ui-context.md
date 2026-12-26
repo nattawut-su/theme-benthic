@@ -42,7 +42,7 @@
 | Main Shell (`packages/theme` + `(main)`) | `packages/theme/src/layout/layout.tsx` เรียกใช้ใน `apps/showcase/app/(main)/layout.tsx` | มีไฟล์ครบ (`AppShell` 3 โหมด `static`/`overlay`/`mini`, `AppTopbar`, `AppConfig`, `AppSpotlight`), Vitest 13/13 ผ่าน | `reuse` / `extend` ตามความต้องการงานใหม่ | `@mantine/core`, `@mantine/spotlight`, `@mantine/notifications`, `@mantine/modals` | `NOT_VERIFIED` |
 | Full-Page Shell (`(full-page)`) | `apps/showcase/app/(full-page)/layout.tsx` → `AppConfig simple` | มีไฟล์ครบ, `pnpm build` ผ่าน | `reuse` | `@nack/theme-benthic` | `NOT_VERIFIED` |
 | Theme Presets & Split Stylesheets (`packages/theme`) | `packages/theme/src/theme/presets.ts`, `src/styles/theme.css`, `src/styles/tailwind.css` | มีไฟล์ครบ, `pnpm build:theme` ส่งออก `dist/styles.css` + `dist/tailwind.css` | `reuse` / `extend` (ผ่าน `design-token-sync` เมื่อมี design source) | Mantine v10 `styles.layer.css`, Tailwind CSS v4 | `NOT_VERIFIED` |
-| Showcase Pages (`apps/showcase`) | `apps/showcase/app/(main)/*`, `apps/showcase/app/(full-page)/*` (35 routes) | มีไฟล์ครบและ build ผ่านทั้งหมด | `reuse` เป็น reference | `@nack/theme-benthic`, `@nack/theme-benthic/charts`, `@nack/theme-benthic/hooks` | `NOT_VERIFIED` |
+| Showcase Pages (`apps/showcase`) | `apps/showcase/app/(main)/*`, `apps/showcase/app/(full-page)/*` (35 routes) | มีไฟล์ครบและ build ผ่านทั้งหมด | `reuse` เป็น reference | `@nack/theme-benthic`, `@mantine/*` | `NOT_VERIFIED` |
 
 ## พื้นที่ Layout ที่ใช้ร่วมกัน (Shared Layout Regions)
 
@@ -58,8 +58,8 @@
 
 | Workspace / Layout | ทรัพยากร (CSS / Theme / Font) และเจ้าของ | ลำดับการโหลดที่ตรวจพบ / หลักฐานจาก Source |
 |---|---|---|
-| `apps/showcase/app/layout.tsx` | `apps/showcase/app/globals.css` (เจ้าของ: `apps/showcase`) | 1. ประกาศ `@layer theme, base, mantine, components, utilities;` → 2. `@import 'tailwindcss';` → 3. `@import '@nack/theme-benthic/styles.css';` → 4. `@import '@nack/theme-benthic/tailwind.css';` |
-| `packages/theme` (`dist/styles.css`) | `packages/theme/src/styles/theme.css` (เจ้าของ: `@nack/theme-benthic`) | โหลด `@mantine/core/styles.layer.css`, `@mantine/notifications/styles.layer.css`, `@mantine/spotlight/styles.layer.css`, `@mantine/charts/styles.layer.css` เข้า `@layer mantine` ตามด้วย Benthic semantic variables (`:root`, `[data-mantine-color-scheme='dark']`, `[data-theme-preset='...']`, `[data-topbar-style='surface']`) และ layout classes |
+| `apps/showcase/app/layout.tsx` | `apps/showcase/app/globals.css` (เจ้าของ: `apps/showcase`) | 1. ประกาศ `@layer theme, base, mantine, components, utilities;` → 2. `@import 'tailwindcss';` → 3. `@import '@nack/theme-benthic/styles.css';` → 4. `@import '@mantine/charts/styles.layer.css';` → 5. `@import '@nack/theme-benthic/tailwind.css';` |
+| `packages/theme` (`dist/styles.css`) | `packages/theme/src/styles/theme.css` (เจ้าของ: `@nack/theme-benthic`) | โหลด `@mantine/core/styles.layer.css`, `@mantine/notifications/styles.layer.css`, `@mantine/spotlight/styles.layer.css` เข้า `@layer mantine` ตามด้วย Benthic semantic variables (`:root`, `[data-mantine-color-scheme='dark']`, `[data-theme-preset='...']`, `[data-topbar-style='surface']`) และ layout classes |
 | `packages/theme` (`dist/tailwind.css`) | `packages/theme/src/styles/tailwind.css` (เจ้าของ: `@nack/theme-benthic`) | โหลด opt-in bridge สำหรับ Tailwind CSS v4: `@custom-variant dark` ผูกกับ `[data-mantine-color-scheme='dark']` และ `@theme inline` map token ไปยังตัวแปร Mantine/Benthic |
 | `apps/showcase/postcss.config.mjs` | PostCSS plugins (เจ้าของ: `apps/showcase`) | โหลดตามลำดับ: `postcss-preset-mantine` → `postcss-simple-vars` (`mantine-breakpoint-xs..xl`) → `@tailwindcss/postcss` |
 | Fonts (`packages/theme/src/theme/presets.ts`) | System UI font stack (`--font-sans`, `--font-mono`); ยังไม่มี `next/font/google` หรือ `next/font/local` | กำหนดใน `createBenthicTheme` (`packages/theme/src/theme/presets.ts`) |

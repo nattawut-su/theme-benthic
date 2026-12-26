@@ -17,8 +17,8 @@ import {
   Text,
   TextInput,
   Title,
-  notifications,
-} from '@nack/theme-benthic';
+} from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, LayoutGrid, List, Search, ShoppingCart } from 'lucide-react';
 import { ProductService } from '@/demo/service/ProductService';
 import type { Demo } from '@/types/demo';

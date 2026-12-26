@@ -1,13 +1,15 @@
 'use client';
 
 import React from 'react';
-import { Badge, Card, Code, Group, List, Stack, Text, Title } from '@nack/theme-benthic';
+import { Badge, Card, Code, Group, List, Stack, Text, Title } from '@mantine/core';
 
-const installSnippet = `pnpm add @nack/theme-benthic`;
+const installSnippet = `pnpm add @nack/theme-benthic @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1`;
 
 const globalsSnippet = `@layer theme, base, mantine, components, utilities;
 @import 'tailwindcss';
 @import '@nack/theme-benthic/styles.css';
+/* Optional: only if your app installs @mantine/charts */
+@import '@mantine/charts/styles.layer.css';
 @import '@nack/theme-benthic/tailwind.css';`;
 
 const rootLayoutSnippet = `import { BenthicColorSchemeScript, mantineHtmlProps } from '@nack/theme-benthic/server';
@@ -68,8 +70,9 @@ export default function DocumentationPage() {
           1. Installation
         </Title>
         <Text size="sm" c="dimmed" mb="sm">
-          Install `@nack/theme-benthic` — all Mantine v10 packages (`core`, `hooks`, `notifications`, `modals`,
-          `spotlight`, `charts`) and `recharts` are included automatically.
+          Install `@nack/theme-benthic` together with its required Mantine v10 peer dependencies (`^10.0.0-alpha.1` for
+          `core`, `notifications`, `modals`, `spotlight`). Install `@mantine/hooks` or `@mantine/charts` + `recharts`
+          separately only when needed.
         </Text>
         <Code block>{installSnippet}</Code>
       </Card>
@@ -102,8 +105,7 @@ export default function DocumentationPage() {
         <List size="sm" spacing="xs">
           <List.Item>
             <Code>@nack/theme-benthic</Code> — Layout Shell (`AppShell` 3 modes), `BenthicProvider`, `DataGrid`
-            (TanStack Table v9), `AppConfig`, `AppSpotlight`, OKLCH presets, and Mantine
-            Core/Notifications/Modals/Spotlight exports
+            (TanStack Table v9), `AppConfig`, `AppSpotlight`, OKLCH presets, routing helpers, and `cn`
           </List.Item>
           <List.Item>
             <Code>@nack/theme-benthic/next</Code> — Next.js App Router provider for links and navigation
@@ -112,14 +114,12 @@ export default function DocumentationPage() {
             <Code>@nack/theme-benthic/server</Code> — Server-safe `BenthicColorSchemeScript` and `mantineHtmlProps`
           </List.Item>
           <List.Item>
-            <Code>@nack/theme-benthic/charts</Code> — Direct re-exports from `@mantine/charts`
+            <Code>@nack/theme-benthic/styles.css</Code> &amp; <Code>/tailwind.css</Code> — Layered CSS (with core,
+            notifications &amp; spotlight Mantine layers) and Tailwind v4 token bridge
           </List.Item>
           <List.Item>
-            <Code>@nack/theme-benthic/hooks</Code> — Direct re-exports from `@mantine/hooks`
-          </List.Item>
-          <List.Item>
-            <Code>@nack/theme-benthic/styles.css</Code> &amp; <Code>/tailwind.css</Code> — Layered CSS and
-            Tailwind v4 token bridge
+            <Code>@mantine/*</Code> — Import UI components, hooks, notifications, modals, spotlight, and charts
+            directly from Mantine v10 packages
           </List.Item>
         </List>
       </Card>

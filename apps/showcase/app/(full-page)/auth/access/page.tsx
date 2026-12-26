@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Button, Card, Container, Stack, Text, ThemeIcon, Title } from '@nack/theme-benthic';
+import { Button, Card, Container, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import { ShieldAlert } from 'lucide-react';
 
 export default function AccessDeniedPage() {

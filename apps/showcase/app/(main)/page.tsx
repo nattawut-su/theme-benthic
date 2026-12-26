@@ -16,8 +16,8 @@ import {
   Text,
   ThemeIcon,
   Title,
-} from '@nack/theme-benthic';
-import { LineChart } from '@nack/theme-benthic/charts';
+} from '@mantine/core';
+import { LineChart } from '@mantine/charts';
 import {
   ArrowDown,
   ArrowUp,
