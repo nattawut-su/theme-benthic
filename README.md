@@ -95,7 +95,7 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nattawut-su/them
 
 ## Using `@nattawut-su/theme-benthic`
 
-See **[packages/theme/README.md](./packages/theme/README.md)** for GitHub Packages `.npmrc` setup, React + Vite, Next.js App Router setup, Tailwind v4 hybrid integration, Layout Shell props, Spotlight, Modals, Notifications, Charts, and theming APIs.
+See **[docs/installation-guide.md](./docs/installation-guide.md)** for the full step-by-step consumer installation guide (both **GitHub Packages** and **offline `.tgz`** from GitHub Releases, plus Next.js App Router, React + Vite, CI/CD, and Docker BuildKit secrets), and **[packages/theme/README.md](./packages/theme/README.md)** for Layout Shell props, Spotlight, Modals, Notifications, Charts, and theming APIs.
 
 สร้างไฟล์สำหรับติดตั้งแบบออฟไลน์ด้วย `pnpm pack:theme` จาก root ของ workspace แล้วนำไฟล์ `nattawut-su-theme-benthic-0.1.0.tgz` ที่ได้ไปติดตั้งในแอปปลายทาง หรือติดตั้งจาก GitHub Packages (`https://npm.pkg.github.com`) ชื่อ `theme-benthic-monorepo` ใช้กับ workspace ภายในเท่านั้น
 
