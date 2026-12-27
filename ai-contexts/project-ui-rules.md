@@ -63,7 +63,7 @@ export default async function ExamplePage() {
 ยึดลำดับความสำคัญ 4 ขั้นตอนในการเลือก component (ห้ามติดตั้ง UI library ใหม่ที่ไม่ได้รับอนุมัติ):
 
 1. **Storybook (ลำดับสูงสุดเมื่อมีหลักฐาน):** ปัจจุบันยังไม่พบ `.storybook/` หรือ `*.stories.tsx` ใน repository (`TODO` หากทีมเพิ่มในอนาคต)
-2. **Components ของโครงการและแพ็กเกจธีม (`@nack/theme-benthic`):** ใช้ Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppConfig`, `AppSpotlight`, `AppFooter`), `BenthicProvider` (Showcase นำเข้าจาก `@nack/theme-benthic/next`) และ `BenthicColorSchemeScript` (`@nack/theme-benthic/server`) เป็นลำดับแรก
+2. **Components ของโครงการและแพ็กเกจธีม (`@nattawut-su/theme-benthic`):** ใช้ Layout Shell (`Layout`, `AppTopbar`, `AppSidebar`, `AppConfig`, `AppSpotlight`, `AppFooter`), `BenthicProvider` (Showcase นำเข้าจาก `@nattawut-su/theme-benthic/next`) และ `BenthicColorSchemeScript` (`@nattawut-su/theme-benthic/server`) เป็นลำดับแรก
 3. **UI Library ที่ติดตั้งจริงใน `package.json` (Mantine v10 ขั้นต่ำ `^10.0.0-alpha.1` — import โดยตรงจาก `@mantine/*`):**
    - Core UI: `@mantine/core` — คำนึงถึง API ของ Mantine v10 เช่น `Grid gap` (แทน `gutter`), `Collapse expanded` (แทน `in`), `Tree store` (แทน `tree`), `NavLink` ที่ไม่มี `href` เรนเดอร์เป็น `<button>`
    - Notifications / Modals / Spotlight / Hooks: import โดยตรงจาก `@mantine/notifications` (`notifications.show`), `@mantine/modals` (`modals.openConfirmModal`), `@mantine/spotlight` (`spotlight.open`), และ `@mantine/hooks` (optional ในแอป)
@@ -79,7 +79,7 @@ export default async function ExamplePage() {
 
 ### การแบ่งความรับผิดชอบด้าน Styling
 
-- **ภายใน `packages/theme` (`@nack/theme-benthic`):** ใช้ **Mantine Style Props + standard CSS** (`packages/theme/src/styles/theme.css`) เท่านั้น ห้ามใช้ Tailwind utility classes ใน source ของ `packages/theme` เพื่อให้โปรเจกต์ปลายทางที่ไม่ได้ลง Tailwind CSS ใช้งานได้โดยไม่ต้องตั้งค่า `@source`
+- **ภายใน `packages/theme` (`@nattawut-su/theme-benthic`):** ใช้ **Mantine Style Props + standard CSS** (`packages/theme/src/styles/theme.css`) เท่านั้น ห้ามใช้ Tailwind utility classes ใน source ของ `packages/theme` เพื่อให้โปรเจกต์ปลายทางที่ไม่ได้ลง Tailwind CSS ใช้งานได้โดยไม่ต้องตั้งค่า `@source`
 - **ภายใน `apps/showcase` (Hybrid Tailwind CSS v4 + Mantine v10):** ใช้ Mantine components และ style props เป็นหลัก ร่วมกับ Tailwind CSS v4 utilities สำหรับจัดวาง layout/spacing เฉพาะหน้า โดยต้องรักษาคำประกาศลำดับ cascade layer (`@layer theme, base, mantine, components, utilities;`) ใน `apps/showcase/app/globals.css`
 - หลีกเลี่ยงการ hardcode ค่าสี hex/RGB นอกไฟล์ token (`packages/theme/src/styles/theme.css` และ `packages/theme/src/theme/presets.ts`)
 
@@ -87,7 +87,7 @@ export default async function ExamplePage() {
 
 | Stylesheet role | Path สัมพัทธ์จาก repository | Workspace / Package เจ้าของ | ลำดับการโหลด / หลักฐาน |
 |---|---|---|---|
-| CSS token declarations | `packages/theme/src/styles/theme.css` (ส่งออกเป็น `dist/styles.css`) และ `packages/theme/src/theme/presets.ts` (10-shade OKLCH tuple) | `packages/theme` (`@nack/theme-benthic`) | โหลดผ่าน `@import '@nack/theme-benthic/styles.css';` ใน `apps/showcase/app/globals.css` หลัง `@layer theme, base, mantine, components, utilities;` และ `@import 'tailwindcss';` |
+| CSS token declarations | `packages/theme/src/styles/theme.css` (ส่งออกเป็น `dist/styles.css`) และ `packages/theme/src/theme/presets.ts` (10-shade OKLCH tuple) | `packages/theme` (`@nattawut-su/theme-benthic`) | โหลดผ่าน `@import '@nattawut-su/theme-benthic/styles.css';` ใน `apps/showcase/app/globals.css` หลัง `@layer theme, base, mantine, components, utilities;` และ `@import 'tailwindcss';` |
 | UI library / theme overrides | `packages/theme/src/styles/theme.css` (`@layer mantine`), `packages/theme/src/styles/tailwind.css` (`dist/tailwind.css`), และ `apps/showcase/app/globals.css` | `packages/theme` และ `apps/showcase` | `styles.css` นำเข้า `@mantine/{core,notifications,spotlight}/styles.layer.css` เข้า `@layer mantine` ส่วน `apps/showcase/app/globals.css` นำเข้า `@mantine/charts/styles.layer.css` และ `@mantine/data-grid/styles.layer.css` เพิ่มเติมแล้วต่อด้วย `tailwind.css` (`@custom-variant dark` + `@theme inline`) |
 
 ### แหล่ง Icon และ Custom Assets ของโครงการ

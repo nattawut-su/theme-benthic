@@ -7,7 +7,7 @@ import {
   BenthicProvider as CoreProvider,
   type BenthicProviderProps as CoreProviderProps,
   type BenthicRouter,
-} from '@nack/theme-benthic';
+} from '@nattawut-su/theme-benthic';
 
 export type BenthicProviderProps = Omit<CoreProviderProps, 'router'>;
 

@@ -41,7 +41,7 @@ export default function PanelDemoPage() {
               </Title>
               <Accordion variant="separated" defaultValue="benthic">
                 <Accordion.Item value="benthic">
-                  <Accordion.Control>What is @nack/theme-benthic?</Accordion.Control>
+                  <Accordion.Control>What is @nattawut-su/theme-benthic?</Accordion.Control>
                   <Accordion.Panel>
                     A packable Next.js 16 theme package built natively on Mantine v10 alpha with AppShell, OKLCH
                     presets, and Tailwind CSS v4 layer support.

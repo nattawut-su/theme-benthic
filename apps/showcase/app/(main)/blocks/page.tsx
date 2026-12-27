@@ -80,7 +80,7 @@ export default function BlocksPage() {
             </Badge>
             <Title order={2}>Create the screens your engineering team deserves</Title>
             <Text c="dimmed" mt="sm" mb="lg">
-              @nack/theme-benthic unites Mantine v10 components, AppShell navigation, OKLCH theming, and
+              @nattawut-su/theme-benthic unites Mantine v10 components, AppShell navigation, OKLCH theming, and
               Tailwind CSS v4 utilities in a single cohesive package.
             </Text>
             <Group>

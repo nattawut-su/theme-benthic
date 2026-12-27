@@ -1,7 +1,7 @@
 import { defineConfig } from 'tsup';
 
 const sharedExternal = [
-  '@nack/theme-benthic',
+  '@nattawut-su/theme-benthic',
   'react',
   'react-dom',
   'react/jsx-runtime',

@@ -1,7 +1,20 @@
 {
-  "name": "@nack/theme-benthic",
-  "version": "1.0.0",
+  "name": "@nattawut-su/theme-benthic",
+  "version": "0.1.0",
   "description": "Benthic React theme and AppShell for Mantine v10 peer dependencies with an optional Next.js App Router adapter",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nattawut-su/theme-benthic.git",
+    "directory": "packages/theme"
+  },
+  "homepage": "https://github.com/nattawut-su/theme-benthic#readme",
+  "bugs": {
+    "url": "https://github.com/nattawut-su/theme-benthic/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
@@ -11,21 +24,36 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     },
     "./server": {
-      "types": "./dist/server.d.ts",
-      "import": "./dist/server.js",
-      "require": "./dist/server.cjs"
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
     },
     "./styles.css": "./dist/styles.css",
     "./tailwind.css": "./dist/tailwind.css",
     "./next": {
-      "types": "./dist/next.d.ts",
-      "import": "./dist/next.js",
-      "require": "./dist/next.cjs"
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/next.d.cts",
+        "default": "./dist/next.cjs"
+      }
     },
     "./llms.txt": "./llms.txt"
   },
@@ -37,6 +65,7 @@
   ],
   "scripts": {
     "build": "pnpm clean && tsup && pnpm copy:styles",
+    "prepublishOnly": "pnpm build",
     "copy:styles": "node -e \"const fs=require('fs'); fs.mkdirSync('dist',{recursive:true}); fs.copyFileSync('src/styles/theme.css','dist/styles.css'); fs.copyFileSync('src/styles/tailwind.css','dist/tailwind.css');\"",
     "dev": "tsup --watch",
     "lint": "tsc --noEmit && eslint .",

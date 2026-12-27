@@ -230,9 +230,9 @@ export interface LayoutProps {
   showColorSchemeToggle?: boolean;
 }
 
-/** Props for `<BenthicProvider />` (and `@nack/theme-benthic/next` with `router` omitted). */
+/** Props for `<BenthicProvider />` (and `@nattawut-su/theme-benthic/next` with `router` omitted). */
 export interface BenthicProviderProps {
-  /** Optional SPA router adapter (pass React Router adapter in Vite; auto-wired by `@nack/theme-benthic/next`). */
+  /** Optional SPA router adapter (pass React Router adapter in Vite; auto-wired by `@nattawut-su/theme-benthic/next`). */
   router?: BenthicRouter;
   children: ReactNode;
   /** Initial / fallback layout configuration (also serves as the enforced config for any locked fields). */

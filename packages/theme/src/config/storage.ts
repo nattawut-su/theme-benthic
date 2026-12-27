@@ -68,7 +68,7 @@ function normalizeMenuMode(value: unknown, fallback: MenuMode): MenuMode {
 /**
  * Validates and normalizes an untrusted/partial config payload (e.g. JSON from a backend API or `localStorage`)
  * into a complete `LayoutConfig`, migrating legacy `menuMode: 'mini'` to `'slim'`.
- * Safe to use in React Server Components via `@nack/theme-benthic/server`.
+ * Safe to use in React Server Components via `@nattawut-su/theme-benthic/server`.
  */
 export function normalizeLayoutConfig(
   input: unknown,

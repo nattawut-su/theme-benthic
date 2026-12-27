@@ -124,7 +124,7 @@ export default function OverlayDemoPage() {
                   </HoverCard.Target>
                   <HoverCard.Dropdown>
                     <Text size="sm" fw={600}>
-                      @nack/theme-benthic
+                      @nattawut-su/theme-benthic
                     </Text>
                     <Text size="xs" c="dimmed" mt={4}>
                       Mantine v10 alpha theme library with built-in ModalsProvider, Notifications, and Spotlight.

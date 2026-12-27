@@ -2,9 +2,9 @@
 
 ## ระยะงานและเป้าหมายสำคัญ
 
-- ระยะเริ่มต้น (Scaffold & Theme Library v1.0.0): สร้าง monorepo `theme-benthic-monorepo` (`@nack/theme-benthic` บน Mantine v10 alpha + `@nack/showcase` ครบทุกหน้า + Vitest + Docker standalone)
-- แยก routing ของ Next.js ไปที่ `@nack/theme-benthic/next` แล้ว แอป React + Vite ใช้แพ็กเกจหลักและส่ง router ผ่าน Provider ได้
-- ใช้ `@mantine/data-grid` (official Mantine v10 + TanStack Table v9) โดยตรงใน `@nack/showcase` สำหรับหน้า `/uikit/data-grid` และ `/pages/crud` และคง `/uikit/table` เป็น Basic Mantine `Table` (ถอด custom `DataGrid` และ `@tanstack/react-table` ออกจาก `@nack/theme-benthic`)
+- ระยะเริ่มต้น (Scaffold & Theme Library v0.1.0): สร้าง monorepo `theme-benthic-monorepo` (`@nattawut-su/theme-benthic` บน Mantine v10 alpha + `@nattawut-su/showcase` ครบทุกหน้า + Vitest + Docker standalone)
+- แยก routing ของ Next.js ไปที่ `@nattawut-su/theme-benthic/next` แล้ว แอป React + Vite ใช้แพ็กเกจหลักและส่ง router ผ่าน Provider ได้
+- ใช้ `@mantine/data-grid` (official Mantine v10 + TanStack Table v9) โดยตรงใน `@nattawut-su/showcase` สำหรับหน้า `/uikit/data-grid` และ `/pages/crud` และคง `/uikit/table` เป็น Basic Mantine `Table` (ถอด custom `DataGrid` และ `@tanstack/react-table` ออกจาก `@nattawut-su/theme-benthic`)
 - ระยะถัดไป (Design Sync / Human Review / Production Hardening): `TODO` (รอยืนยันเป้าหมาย แหล่งดีไซน์ และกำหนดการจากทีม)
 
 ## สถานะหน้าจอปัจจุบัน
@@ -20,9 +20,9 @@
 
 | หน้าจอ | ขั้นตอนการพัฒนา | สถานะและหลักฐานการตรวจรับโดยคน | ผลตรวจ / NOT_VERIFIED | อุปสรรค / ขั้นตอนถัดไป | แหล่งข้อมูล / หลักฐาน |
 |---|---|---|---|---|---|
-| Shared Layout และ `@nack/theme-benthic` | รองรับ React และ Next.js ผ่าน `/next` และขยาย `Menu Type` เป็น 6 โหมด (`static`/`overlay`/`slim`/`slim-plus`/`horizontal`/`inline`) | ผู้ใช้ทดสอบผ่าน dev server แล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | `pnpm test` ผ่าน 17/17 เคส (4 ไฟล์), `pnpm lint` และ `pnpm build:theme` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
+| Shared Layout และ `@nattawut-su/theme-benthic` | รองรับ React และ Next.js ผ่าน `/next` และขยาย `Menu Type` เป็น 6 โหมด (`static`/`overlay`/`slim`/`slim-plus`/`horizontal`/`inline`) | ผู้ใช้ทดสอบผ่าน dev server แล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | `pnpm test` ผ่าน 17/17 เคส (4 ไฟล์), `pnpm lint` และ `pnpm build:theme` ผ่าน | รอตรวจด้วย Browser MCP ตามเกณฑ์ของทีม | `packages/theme/src/__tests__/`, [คู่มือแพ็กเกจ](../packages/theme/README.md) |
 | React + Vite | ทดสอบไฟล์ .tgz ในแอปชั่วคราวนอก workspace ที่ไม่มี Next.js | `NOT_VERIFIED` (รอการตรวจรับโดยคน) | TypeScript, Vite dev และ production build ผ่านก่อนรอบปรับแพ็กเกจ (ผลทดสอบล่าสุดยัง `NOT_VERIFIED`) | ยังไม่มีชุด E2E ถาวรใน repo | [ตัวอย่าง React + Vite](../packages/theme/README.md) |
-| `@nack/showcase` | ใช้ Provider จาก `/next`, ใช้ `@mantine/data-grid` โดยตรงใน `/uikit/data-grid` และ `/pages/crud`, คง `/uikit/table` เป็น Basic Mantine `Table` | ผู้ใช้ทดสอบ runtime บน Docker ผ่านแล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | Next.js build สร้าง static pages ครบ 36/36, `pnpm lint` ผ่าน 0 errors, Docker พอร์ต 3000 ตอบ HTTP 200 (`/`, `/uikit/data-grid`, `/pages/crud`) | การตรวจ Browser MCP ครบทุกหน้ายัง `NOT_VERIFIED` | `apps/showcase/app/`, `Dockerfile` |
+| `@nattawut-su/showcase` | ใช้ Provider จาก `/next`, ใช้ `@mantine/data-grid` โดยตรงใน `/uikit/data-grid` และ `/pages/crud`, คง `/uikit/table` เป็น Basic Mantine `Table` | ผู้ใช้ทดสอบ runtime บน Docker ผ่านแล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) | Next.js build สร้าง static pages ครบ 36/36, `pnpm lint` ผ่าน 0 errors, Docker พอร์ต 3000 ตอบ HTTP 200 (`/`, `/uikit/data-grid`, `/pages/crud`) | การตรวจ Browser MCP ครบทุกหน้ายัง `NOT_VERIFIED` | `apps/showcase/app/`, `Dockerfile` |
 
 ในการตรวจผ่าน Edge รอบย้ายแพ็กเกจ ทั้งสองแอปเปลี่ยนหน้าด้วยเมนูและ Spotlight ได้ ใช้ Back/Forward ได้ และแสดงเมนูมือถือที่ความกว้าง 390 px ทดสอบเมนูทั้งสามโหมดและการจำค่า Dark, Reef Teal และ Mini Rail หลังรีเฟรชแล้ว การตรวจผ่าน Browser MCP ตามเกณฑ์ทีมและการตรวจครบทั้งหกสียังเป็น `NOT_VERIFIED`
 

@@ -13,7 +13,7 @@
 | Workspace / Route Segment | Path ของ Layout หรือไฟล์พิเศษ | Slots ที่เปิดรับ (`children` / `@slot`) | ไฟล์พิเศษ (`loading`/`error`/`not-found`/`template`/`default`) | หลักฐานจาก Source |
 |---|---|---|---|---|
 | `apps/showcase` (Root) | `apps/showcase/app/layout.tsx` | `children` | ยังไม่พบ `loading.tsx`, `error.tsx`, `global-error.tsx`, `not-found.tsx` ที่ root (มีหน้าตัวอย่างที่ `(full-page)/pages/notfound/page.tsx`) | `apps/showcase/app/layout.tsx`, `scan-nextjs-app` |
-| `apps/showcase` (`(main)` route group) | `apps/showcase/app/(main)/layout.tsx` | `children` | ไม่มีไฟล์พิเศษเพิ่มเติม | `apps/showcase/app/(main)/layout.tsx` (ครอบด้วย `<Layout>` จาก `@nack/theme-benthic`) |
+| `apps/showcase` (`(main)` route group) | `apps/showcase/app/(main)/layout.tsx` | `children` | ไม่มีไฟล์พิเศษเพิ่มเติม | `apps/showcase/app/(main)/layout.tsx` (ครอบด้วย `<Layout>` จาก `@nattawut-su/theme-benthic`) |
 | `apps/showcase` (`(full-page)` route group) | `apps/showcase/app/(full-page)/layout.tsx` | `children` | ไม่มีไฟล์พิเศษเพิ่มเติม | `apps/showcase/app/(full-page)/layout.tsx` (เรนเดอร์ `{children}` + `<AppConfig simple />`) |
 | `apps/showcase` (`api/upload`) | `apps/showcase/app/api/upload/route.ts` | ไม่มี (Route Handler `POST`) | ไม่มี | `apps/showcase/app/api/upload/route.ts` |
 
@@ -21,8 +21,8 @@
 
 | ขอบเขต / Provider | Path ของไฟล์ | Directive / Boundary (`SERVER_DEFAULT` / `CLIENT` / `SERVER_ACTION`) | ระดับที่ mount / หน้าที่ | หลักฐานจาก Source |
 |---|---|---|---|---|
-| Root HTML + ColorSchemeScript | `apps/showcase/app/layout.tsx` | `SERVER_DEFAULT` (ไม่มี `'use client'`) | Root layout — ใช้ `BenthicColorSchemeScript` และ `mantineHtmlProps` จาก `@nack/theme-benthic/server` และ mount `BenthicProvider` จาก `@nack/theme-benthic/next` | `apps/showcase/app/layout.tsx`, `packages/theme/src/server.ts` |
-| RSC Server Entrypoint | `packages/theme/src/server.ts` | `SERVER_DEFAULT` (tsup build แยกโดยไม่มี `"use client"` banner) | Package subpath `@nack/theme-benthic/server` | `packages/theme/src/server.ts`, `packages/theme/tsup.config.ts` |
+| Root HTML + ColorSchemeScript | `apps/showcase/app/layout.tsx` | `SERVER_DEFAULT` (ไม่มี `'use client'`) | Root layout — ใช้ `BenthicColorSchemeScript` และ `mantineHtmlProps` จาก `@nattawut-su/theme-benthic/server` และ mount `BenthicProvider` จาก `@nattawut-su/theme-benthic/next` | `apps/showcase/app/layout.tsx`, `packages/theme/src/server.ts` |
+| RSC Server Entrypoint | `packages/theme/src/server.ts` | `SERVER_DEFAULT` (tsup build แยกโดยไม่มี `"use client"` banner) | Package subpath `@nattawut-su/theme-benthic/server` | `packages/theme/src/server.ts`, `packages/theme/tsup.config.ts` |
 | Next.js Adapter | `packages/theme/src/adapters/next/NextBenthicProvider.tsx` | `CLIENT` | อ่าน `usePathname()` และ `useRouter()` แล้วส่ง adapter พร้อม `next/link` ให้ Provider ส่วนกลาง | `packages/theme/src/next.ts` |
 | Routing Context | `packages/theme/src/routing/RoutingContext.tsx` | `CLIENT` | `RoutingProvider` อยู่ใน `LayoutBridge` ให้ Layout, เมนู, Topbar และ Spotlight ใช้ router ร่วมกัน | `packages/theme/src/layout/context/layoutcontext.tsx` |
 | Theme & UI Provider Stack | `packages/theme/src/layout/context/layoutcontext.tsx` | `CLIENT` (`'use client'`) | Mount ใน Root layout ผ่าน `BenthicProvider` — ครอบ `MantineProvider` (`localStorageColorSchemeManager`), `ModalsProvider`, `Notifications`, และ `LayoutContext` (persist `LayoutConfig` ใน `localStorage`) | `packages/theme/src/layout/context/layoutcontext.tsx` |
@@ -38,11 +38,11 @@
 
 | ส่วน / Workspace | Path ที่มีอยู่และจุดเรียกใช้ | ความพร้อม / หลักฐาน | แนวทางดำเนินการ | Dependencies | สถานะตรวจรับโดยคน / หลักฐาน |
 |---|---|---|---|---|---|
-| Root Layout & Providers (`apps/showcase`) | `apps/showcase/app/layout.tsx` → `BenthicColorSchemeScript` + `BenthicProvider` | มีไฟล์ครบ, `pnpm build` ผ่าน | `reuse` | `@nack/theme-benthic/next`, `@nack/theme-benthic/server` | `NOT_VERIFIED` (รอการตรวจรับโดยคน ดู[ผลตรวจทางเทคนิค](project-plan.md)) |
+| Root Layout & Providers (`apps/showcase`) | `apps/showcase/app/layout.tsx` → `BenthicColorSchemeScript` + `BenthicProvider` | มีไฟล์ครบ, `pnpm build` ผ่าน | `reuse` | `@nattawut-su/theme-benthic/next`, `@nattawut-su/theme-benthic/server` | `NOT_VERIFIED` (รอการตรวจรับโดยคน ดู[ผลตรวจทางเทคนิค](project-plan.md)) |
 | Main Shell (`packages/theme` + `(main)`) | `packages/theme/src/layout/layout.tsx` เรียกใช้ใน `apps/showcase/app/(main)/layout.tsx` | มีไฟล์ครบ (`AppShell` 6 menu types `static`/`overlay`/`slim`/`slim-plus`/`horizontal`/`inline`, `AppTopbar`, `AppHorizontalMenu`, `AppConfig`, `AppSpotlight`), Vitest 17/17 ผ่าน | `reuse` / `extend` ตามความต้องการงานใหม่ | `@mantine/core`, `@mantine/spotlight`, `@mantine/notifications`, `@mantine/modals` | ผู้ใช้ทดสอบผ่าน dev server แล้ว (`Browser MCP` formal check ยัง `NOT_VERIFIED`) |
-| Full-Page Shell (`(full-page)`) | `apps/showcase/app/(full-page)/layout.tsx` → `AppConfig simple` | มีไฟล์ครบ, `pnpm build` ผ่าน | `reuse` | `@nack/theme-benthic` | `NOT_VERIFIED` |
+| Full-Page Shell (`(full-page)`) | `apps/showcase/app/(full-page)/layout.tsx` → `AppConfig simple` | มีไฟล์ครบ, `pnpm build` ผ่าน | `reuse` | `@nattawut-su/theme-benthic` | `NOT_VERIFIED` |
 | Theme Presets & Split Stylesheets (`packages/theme`) | `packages/theme/src/theme/presets.ts`, `src/styles/theme.css`, `src/styles/tailwind.css` | มีไฟล์ครบ, `pnpm build:theme` ส่งออก `dist/styles.css` + `dist/tailwind.css` | `reuse` / `extend` (ผ่าน `design-token-sync` เมื่อมี design source) | Mantine v10 `styles.layer.css`, Tailwind CSS v4 | `NOT_VERIFIED` |
-| Showcase Pages (`apps/showcase`) | `apps/showcase/app/(main)/*`, `apps/showcase/app/(full-page)/*` (35 routes) | มีไฟล์ครบและ build ผ่านทั้งหมด | `reuse` เป็น reference | `@nack/theme-benthic`, `@mantine/*` | `NOT_VERIFIED` |
+| Showcase Pages (`apps/showcase`) | `apps/showcase/app/(main)/*`, `apps/showcase/app/(full-page)/*` (35 routes) | มีไฟล์ครบและ build ผ่านทั้งหมด | `reuse` เป็น reference | `@nattawut-su/theme-benthic`, `@mantine/*` | `NOT_VERIFIED` |
 
 ## พื้นที่ Layout ที่ใช้ร่วมกัน (Shared Layout Regions)
 
@@ -58,9 +58,9 @@
 
 | Workspace / Layout | ทรัพยากร (CSS / Theme / Font) และเจ้าของ | ลำดับการโหลดที่ตรวจพบ / หลักฐานจาก Source |
 |---|---|---|
-| `apps/showcase/app/layout.tsx` | `apps/showcase/app/globals.css` (เจ้าของ: `apps/showcase`) | 1. ประกาศ `@layer theme, base, mantine, components, utilities;` → 2. `@import 'tailwindcss';` → 3. `@import '@nack/theme-benthic/styles.css';` → 4. `@import '@mantine/charts/styles.layer.css';` → 5. `@import '@mantine/data-grid/styles.layer.css';` → 6. `@import '@nack/theme-benthic/tailwind.css';` |
-| `packages/theme` (`dist/styles.css`) | `packages/theme/src/styles/theme.css` (เจ้าของ: `@nack/theme-benthic`) | โหลด `@mantine/core/styles.layer.css`, `@mantine/notifications/styles.layer.css`, `@mantine/spotlight/styles.layer.css` เข้า `@layer mantine` ตามด้วย Benthic semantic variables (`:root`, `[data-mantine-color-scheme='dark']`, `[data-theme-preset='...']`, `[data-topbar-style='surface']`) และ layout classes |
-| `packages/theme` (`dist/tailwind.css`) | `packages/theme/src/styles/tailwind.css` (เจ้าของ: `@nack/theme-benthic`) | โหลด opt-in bridge สำหรับ Tailwind CSS v4: `@custom-variant dark` ผูกกับ `[data-mantine-color-scheme='dark']` และ `@theme inline` map token ไปยังตัวแปร Mantine/Benthic |
+| `apps/showcase/app/layout.tsx` | `apps/showcase/app/globals.css` (เจ้าของ: `apps/showcase`) | 1. ประกาศ `@layer theme, base, mantine, components, utilities;` → 2. `@import 'tailwindcss';` → 3. `@import '@nattawut-su/theme-benthic/styles.css';` → 4. `@import '@mantine/charts/styles.layer.css';` → 5. `@import '@mantine/data-grid/styles.layer.css';` → 6. `@import '@nattawut-su/theme-benthic/tailwind.css';` |
+| `packages/theme` (`dist/styles.css`) | `packages/theme/src/styles/theme.css` (เจ้าของ: `@nattawut-su/theme-benthic`) | โหลด `@mantine/core/styles.layer.css`, `@mantine/notifications/styles.layer.css`, `@mantine/spotlight/styles.layer.css` เข้า `@layer mantine` ตามด้วย Benthic semantic variables (`:root`, `[data-mantine-color-scheme='dark']`, `[data-theme-preset='...']`, `[data-topbar-style='surface']`) และ layout classes |
+| `packages/theme` (`dist/tailwind.css`) | `packages/theme/src/styles/tailwind.css` (เจ้าของ: `@nattawut-su/theme-benthic`) | โหลด opt-in bridge สำหรับ Tailwind CSS v4: `@custom-variant dark` ผูกกับ `[data-mantine-color-scheme='dark']` และ `@theme inline` map token ไปยังตัวแปร Mantine/Benthic |
 | `apps/showcase/postcss.config.mjs` | PostCSS plugins (เจ้าของ: `apps/showcase`) | โหลดตามลำดับ: `postcss-preset-mantine` → `postcss-simple-vars` (`mantine-breakpoint-xs..xl`) → `@tailwindcss/postcss` |
 | Fonts (`packages/theme/src/theme/presets.ts`) | System UI font stack (`--font-sans`, `--font-mono`); ยังไม่มี `next/font/google` หรือ `next/font/local` | กำหนดใน `createBenthicTheme` (`packages/theme/src/theme/presets.ts`) |
 

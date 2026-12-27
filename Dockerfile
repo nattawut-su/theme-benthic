@@ -1,5 +1,5 @@
 FROM node:24-alpine AS base
-RUN npm install -g pnpm@11.10.0
+RUN npm install -g pnpm@12.31.0
 WORKDIR /app
 
 FROM base AS deps
@@ -11,7 +11,7 @@ RUN pnpm install --frozen-lockfile
 FROM deps AS builder
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-RUN pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/showcase build
+RUN pnpm --filter @nattawut-su/theme-benthic build && pnpm --filter @nattawut-su/showcase build
 
 FROM node:24-alpine AS runner
 WORKDIR /app

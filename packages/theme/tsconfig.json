@@ -13,7 +13,7 @@
     "declaration": true,
     "declarationMap": true,
     "paths": {
-      "@nack/theme-benthic": ["./src/index.ts"],
+      "@nattawut-su/theme-benthic": ["./src/index.ts"],
       "@/*": ["./src/*"]
     }
   },

@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { ActionIcon, Avatar, Menu, Tooltip } from '@mantine/core';
-import { Layout } from '@nack/theme-benthic';
+import { Layout } from '@nattawut-su/theme-benthic';
 import { Calendar, LogIn, ShieldAlert, User } from 'lucide-react';
 import { showcaseMenu } from './showcase-menu';
 

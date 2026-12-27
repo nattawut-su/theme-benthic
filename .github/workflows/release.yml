@@ -1,0 +1,113 @@
+name: Release & Publish
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    name: Publish GitHub Package & Create Release
+    runs-on: ubuntu-latest
+    env:
+      NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://npm.pkg.github.com
+          scope: '@nattawut-su'
+
+      - name: Verify tag matches package version and main branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          TAG_VERSION="${TAG#v}"
+          PKG_VERSION="$(node -p "require('./packages/theme/package.json').version")"
+
+          echo "Tag: ${TAG} (version: ${TAG_VERSION})"
+          echo "Package version: ${PKG_VERSION}"
+
+          if [ "${TAG_VERSION}" != "${PKG_VERSION}" ]; then
+            echo "::error::Tag version (${TAG_VERSION}) does not match packages/theme/package.json version (${PKG_VERSION})"
+            exit 1
+          fi
+
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::Tagged commit ($(git rev-parse HEAD)) is not an ancestor of origin/main"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint & Typecheck
+        run: pnpm lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Build packages & showcase
+        run: pnpm build
+
+      - name: Publish @nattawut-su/theme-benthic to GitHub Packages
+        run: pnpm --filter @nattawut-su/theme-benthic publish --no-git-checks
+
+      - name: Pack release tarball
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "${GITHUB_WORKSPACE}/release-assets"
+          pnpm --filter @nattawut-su/theme-benthic pack --pack-destination "${GITHUB_WORKSPACE}/release-assets"
+          ls -la "${GITHUB_WORKSPACE}/release-assets"
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+
+          node -e '
+            const fs = require("fs");
+            const version = process.argv[1];
+            const lines = fs.readFileSync("packages/theme/CHANGELOG.md", "utf8").split(/\r?\n/);
+            const start = lines.findIndex((l) => l.startsWith(`## [${version}]`));
+            if (start !== -1) {
+              const end = lines.findIndex((l, i) => i > start && l.startsWith("## ["));
+              const body = lines.slice(start + 1, end === -1 ? undefined : end).join("\n").trim();
+              if (body) fs.writeFileSync("release-notes.md", body + "\n");
+            }
+          ' "${VERSION}"
+
+          ARGS=(release create "${TAG}" "${GITHUB_WORKSPACE}"/release-assets/*.tgz --title "${TAG}")
+          if [[ "${VERSION}" == *-* ]]; then
+            ARGS+=(--prerelease)
+          fi
+
+          if [ -s release-notes.md ]; then
+            ARGS+=(--notes-file release-notes.md)
+          else
+            echo "No matching CHANGELOG section for ${VERSION}; falling back to --generate-notes."
+            ARGS+=(--generate-notes)
+          fi
+
+          gh "${ARGS[@]}"

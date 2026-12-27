@@ -19,7 +19,7 @@ export default function MessageDemoPage() {
     const id = notifications.show({
       loading: true,
       title: 'Deploying release...',
-      message: 'Building @nack/theme-benthic artifacts',
+      message: 'Building @nattawut-su/theme-benthic artifacts',
       autoClose: false,
       withCloseButton: false,
     });
@@ -29,7 +29,7 @@ export default function MessageDemoPage() {
         id,
         color: 'teal',
         title: 'Deployment complete',
-        message: 'Release v1.0.0 is now live.',
+        message: 'Release v0.1.0 is now live.',
         icon: <CheckCircle2 size={16} />,
         loading: false,
         autoClose: 3000,
@@ -115,7 +115,7 @@ export default function MessageDemoPage() {
             </Title>
             <Stack gap="sm">
               <Alert variant="light" color="benthic" title="System Update" icon={<Info size={16} />}>
-                Benthic v1.0.0 uses Mantine v10 alpha with CSS Cascade Layers.
+                Benthic v0.1.0 uses Mantine v10 alpha with CSS Cascade Layers.
               </Alert>
               <Alert variant="light" color="teal" title="Build Verified" icon={<CheckCircle2 size={16} />}>
                 All theme tests and TypeScript checks passed.

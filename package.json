@@ -1,6 +1,6 @@
 {
   "name": "theme-benthic-monorepo",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@12.31.0",
   "engines": {
@@ -8,17 +8,17 @@
     "pnpm": ">=10.0.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/showcase dev",
-    "dev:theme": "pnpm --filter @nack/theme-benthic dev",
-    "dev:showcase": "pnpm --filter @nack/showcase dev",
-    "build": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/showcase build",
-    "build:theme": "pnpm --filter @nack/theme-benthic build",
-    "build:showcase": "pnpm --filter @nack/showcase build",
-    "pack:theme": "pnpm --filter @nack/theme-benthic build && pnpm --filter @nack/theme-benthic pack",
-    "start": "pnpm --filter @nack/showcase start",
+    "dev": "pnpm --filter @nattawut-su/theme-benthic build && pnpm --filter @nattawut-su/showcase dev",
+    "dev:theme": "pnpm --filter @nattawut-su/theme-benthic dev",
+    "dev:showcase": "pnpm --filter @nattawut-su/showcase dev",
+    "build": "pnpm --filter @nattawut-su/theme-benthic build && pnpm --filter @nattawut-su/showcase build",
+    "build:theme": "pnpm --filter @nattawut-su/theme-benthic build",
+    "build:showcase": "pnpm --filter @nattawut-su/showcase build",
+    "pack:theme": "pnpm --filter @nattawut-su/theme-benthic build && pnpm --filter @nattawut-su/theme-benthic pack",
+    "start": "pnpm --filter @nattawut-su/showcase start",
     "lint": "pnpm -r lint",
-    "test": "pnpm --filter @nack/theme-benthic test",
-    "test:theme": "pnpm --filter @nack/theme-benthic test",
+    "test": "pnpm --filter @nattawut-su/theme-benthic test",
+    "test:theme": "pnpm --filter @nattawut-su/theme-benthic test",
     "format": "prettier --write \"{apps,packages}/**/*.{ts,tsx,css,json,md}\""
   },
   "devDependencies": {

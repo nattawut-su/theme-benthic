@@ -3,18 +3,18 @@
 import React from 'react';
 import { Badge, Card, Code, Group, List, Stack, Text, Title } from '@mantine/core';
 
-const installSnippet = `pnpm add @nack/theme-benthic @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1`;
+const installSnippet = `pnpm add @nattawut-su/theme-benthic @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1`;
 
 const globalsSnippet = `@layer theme, base, mantine, components, utilities;
 @import 'tailwindcss';
-@import '@nack/theme-benthic/styles.css';
+@import '@nattawut-su/theme-benthic/styles.css';
 /* Optional: only if your app installs @mantine/charts or @mantine/data-grid */
 @import '@mantine/charts/styles.layer.css';
 @import '@mantine/data-grid/styles.layer.css';
-@import '@nack/theme-benthic/tailwind.css';`;
+@import '@nattawut-su/theme-benthic/tailwind.css';`;
 
-const rootLayoutSnippet = `import { BenthicColorSchemeScript, mantineHtmlProps } from '@nack/theme-benthic/server';
-import { BenthicProvider } from '@nack/theme-benthic/next';
+const rootLayoutSnippet = `import { BenthicColorSchemeScript, mantineHtmlProps } from '@nattawut-su/theme-benthic/server';
+import { BenthicProvider } from '@nattawut-su/theme-benthic/next';
 import './globals.css';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -65,7 +65,7 @@ export default function DocumentationPage() {
         <div>
           <Title order={3}>Documentation</Title>
           <Text size="sm" c="dimmed">
-            Getting started with @nack/theme-benthic and Mantine v10 alpha
+            Getting started with @nattawut-su/theme-benthic and Mantine v10 alpha
           </Text>
         </div>
         <Badge variant="light" size="lg">
@@ -78,7 +78,7 @@ export default function DocumentationPage() {
           1. Installation
         </Title>
         <Text size="sm" c="dimmed" mb="sm">
-          Install `@nack/theme-benthic` together with its required Mantine v10 peer dependencies (`^10.0.0-alpha.1` for
+          Install `@nattawut-su/theme-benthic` together with its required Mantine v10 peer dependencies (`^10.0.0-alpha.1` for
           `core`, `notifications`, `modals`, `spotlight`). Install optional packages such as `@mantine/hooks`,
           `@mantine/charts` + `recharts`, or `@mantine/data-grid` + `@tanstack/*` separately only when needed.
         </Text>
@@ -112,17 +112,17 @@ export default function DocumentationPage() {
         </Title>
         <List size="sm" spacing="xs">
           <List.Item>
-            <Code>@nack/theme-benthic</Code> — Layout Shell (`AppShell` 3 modes), `BenthicProvider`, `AppConfig`,
+            <Code>@nattawut-su/theme-benthic</Code> — Layout Shell (`AppShell` 3 modes), `BenthicProvider`, `AppConfig`,
             `AppSpotlight`, OKLCH presets, routing helpers, and `cn`
           </List.Item>
           <List.Item>
-            <Code>@nack/theme-benthic/next</Code> — Next.js App Router provider for links and navigation
+            <Code>@nattawut-su/theme-benthic/next</Code> — Next.js App Router provider for links and navigation
           </List.Item>
           <List.Item>
-            <Code>@nack/theme-benthic/server</Code> — Server-safe `BenthicColorSchemeScript` and `mantineHtmlProps`
+            <Code>@nattawut-su/theme-benthic/server</Code> — Server-safe `BenthicColorSchemeScript` and `mantineHtmlProps`
           </List.Item>
           <List.Item>
-            <Code>@nack/theme-benthic/styles.css</Code> &amp; <Code>/tailwind.css</Code> — Layered CSS (with core,
+            <Code>@nattawut-su/theme-benthic/styles.css</Code> &amp; <Code>/tailwind.css</Code> — Layered CSS (with core,
             notifications &amp; spotlight Mantine layers) and Tailwind v4 token bridge
           </List.Item>
           <List.Item>

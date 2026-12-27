@@ -273,3 +273,33 @@
 - **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง monorepo
 - **Theme Build (`pnpm build:theme`)**: ผ่าน และตรวจยืนยันแล้วว่า JSDoc ถูกส่งออกเข้า `dist/index.d.ts` (`18.63 KB`) และ `dist/server.d.ts` (`2.56 KB`)
 - **Tarball Dry-Run (`pnpm --filter @nack/theme-benthic pack --dry-run`)**: ผ่าน — ยืนยันว่าไฟล์ใน tarball ประกอบด้วย `llms.txt`, `CHANGELOG.md`, `README.md`, `package.json` และ `dist/*` ครบถ้วน
+
+
+---
+
+## 2026-12-27 — เปลี่ยนสโคปเป็น `@nattawut-su/*`, ปรับเวอร์ชัน `0.1.0` และตั้งค่า GitHub Packages + GitHub Releases CI/CD
+
+### ขอบเขตและเป้าหมาย
+- แก้ blocker ด้านชื่อ `@scope` ให้ตรงกับ GitHub repository owner (`nattawut-su`) เพื่อ publish แพ็กเกจขึ้น GitHub Packages (`https://npm.pkg.github.com`) และสร้าง GitHub Releases อัตโนมัติได้
+- ปรับทั้ง monorepo ให้ใช้สโคป `@nattawut-su/*` และเวอร์ชัน `0.1.0` สอดคล้องกัน พร้อมเพิ่ม GitHub Actions workflows สำหรับ CI และ Release
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **Package Naming & Versioning**: เปลี่ยน `@nack/theme-benthic` → `@nattawut-su/theme-benthic` และ `@nack/showcase` → `@nattawut-su/showcase` พร้อมปรับเวอร์ชันเป็น `0.1.0` ทั้ง 3 `package.json` และ `packages/theme/CHANGELOG.md`
+- **Metadata & License**: กำหนด `"license": "UNLICENSED"`, เพิ่ม `repository`, `homepage`, `bugs`, `publishConfig` (`https://npm.pkg.github.com`), `prepublishOnly` (`pnpm build`), และแยก `exports` types (`import` `.d.ts` / `require` `.d.cts`) โดยคง `sourcemap: true` และ peer `@mantine/*@^10.0.0-alpha.1`
+- **CI/CD Guardrails**: สร้าง `.github/workflows/ci.yml` (`lint`, `test`, `build` บน `main`) และ `.github/workflows/release.yml` (trigger `v*`, ตรวจ tag ตรง `package.json` version, ตรวจ commit อยู่บน `origin/main`, รัน `lint`/`test`/`build`, publish ขึ้น GitHub Packages, pack `.tgz`, ดึง notes จาก `CHANGELOG.md` โดย fallback `--generate-notes` และสร้าง GitHub Release พร้อมแนบ `.tgz`)
+- **Docs & Docker**: ลบส่วน Migration เก่าออกจาก `packages/theme/README.md`, เพิ่มคู่มือ `.npmrc` สำหรับ GitHub Packages ใน `README.md` และ `llms.txt`, ปรับ `Dockerfile` และเอกสารให้ใช้ `pnpm@12.31.0`, และลบไฟล์ `nack-theme-benthic-1.0.0.tgz` เก่าที่ root
+- **2-Step Release**: Push commit ขึ้น `main` ก่อนให้ CI ผ่าน จากนั้นค่อยสร้างและ push tag `v0.1.0`
+
+### ไฟล์ที่สร้างและแก้ไข
+- **Workflows**: สร้างใหม่ `.github/workflows/ci.yml`, `.github/workflows/release.yml`
+- **Configs & Lockfile (ได้รับอนุมัติตาม `AGENTS.md` ข้อ 6)**: `package.json`, `packages/theme/package.json`, `apps/showcase/package.json`, `pnpm-lock.yaml`, `apps/showcase/next.config.ts`, `packages/theme/tsup.config.ts`, `packages/theme/tsconfig.json`, `packages/theme/vitest.config.ts`, `Dockerfile`
+- **Source & Showcase**: `packages/theme/src/{adapters/next/NextBenthicProvider.tsx,__tests__/routing.test.tsx,config/storage.ts,layout/context/layoutcontext.tsx,types/layout.ts}` และไฟล์ Showcase ใน `apps/showcase/app/` ที่อ้างอิงแพ็กเกจ
+- **Docs & Context**: `README.md`, `packages/theme/{README.md,llms.txt,CHANGELOG.md}`, `AGENTS.md`, `ai-contexts/{project-context.md,project-plan.md,project-ui-context.md,project-ui-rules.md,knowledge/README.md,session-log/session-2026-W52.md}`
+
+### ผลการตรวจสอบจริง
+- **Dependency Linking (`pnpm install`)**: ผ่าน (`pnpm@12.31.0`, อัปเดต `pnpm-lock.yaml` เชื่อม `@nattawut-su/theme-benthic <- packages/theme`)
+- **Build (`pnpm build`)**: ผ่านทั้ง `@nattawut-su/theme-benthic` (ESM/CJS/d.ts/d.cts/CSS) และ `@nattawut-su/showcase` (36/36 routes)
+- **Unit Tests (`pnpm test`)**: ผ่าน **4/4 files, 31/31 tests**
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง monorepo
+- **Tarball Dry-Run (`pnpm --filter @nattawut-su/theme-benthic pack --dry-run`)**: ผ่าน (`@nattawut-su/theme-benthic@0.1.0` ครบทั้ง `dist/*`, `README.md`, `llms.txt`, `CHANGELOG.md`, `package.json`)
+- **Browser MCP Visual Check & Human Acceptance (`HUMAN_ACCEPTED`)**: `NOT_VERIFIED`

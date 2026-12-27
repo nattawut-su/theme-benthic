@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import React from 'react';
-import { BenthicColorSchemeScript, mantineHtmlProps } from '@nack/theme-benthic/server';
-import { BenthicProvider } from '@nack/theme-benthic/next';
+import { BenthicColorSchemeScript, mantineHtmlProps } from '@nattawut-su/theme-benthic/server';
+import { BenthicProvider } from '@nattawut-su/theme-benthic/next';
 import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Benthic Next.js Theme Showcase',
-  description: 'Next.js 16 + Mantine v10 alpha + Tailwind CSS v4 showcase powered by @nack/theme-benthic',
+  description: 'Next.js 16 + Mantine v10 alpha + Tailwind CSS v4 showcase powered by @nattawut-su/theme-benthic',
   icons: {
     icon: '/favicon.ico',
   },

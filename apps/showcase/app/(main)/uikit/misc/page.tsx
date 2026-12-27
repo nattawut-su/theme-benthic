@@ -156,7 +156,7 @@ export default function MiscDemoPage() {
                   <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
                   <Text size="sm">to open Spotlight</Text>
                 </Group>
-                <Code>@nack/theme-benthic/styles.css</Code>
+                <Code>@nattawut-su/theme-benthic/styles.css</Code>
                 <Highlight highlight={['Mantine v10', 'OKLCH']}>
                   Benthic combines Mantine v10 components with OKLCH design tokens.
                 </Highlight>

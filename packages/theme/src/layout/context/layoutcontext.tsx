@@ -757,7 +757,7 @@ const LayoutBridge = ({
 /**
  * Root Benthic provider wrapping Mantine v10 (`MantineProvider`, `ModalsProvider`, `Notifications`),
  * `LayoutContext` persistence/locking, and `RoutingProvider`.
- * In Next.js App Router, import the pre-wired wrapper from `@nack/theme-benthic/next`.
+ * In Next.js App Router, import the pre-wired wrapper from `@nattawut-su/theme-benthic/next`.
  */
 export const BenthicProvider = ({
   children,

@@ -25,7 +25,7 @@ const treeData: TreeNodeData[] = [
     children: [
       {
         value: 'packages/theme',
-        label: 'theme (@nack/theme-benthic)',
+        label: 'theme (@nattawut-su/theme-benthic)',
         children: [
           { value: 'packages/theme/layout', label: 'layout/layout.tsx' },
           { value: 'packages/theme/presets', label: 'theme/presets.ts' },
@@ -40,7 +40,7 @@ const treeData: TreeNodeData[] = [
     children: [
       {
         value: 'apps/showcase',
-        label: 'showcase (@nack/showcase)',
+        label: 'showcase (@nattawut-su/showcase)',
         children: [
           { value: 'apps/showcase/layout', label: 'app/layout.tsx' },
           { value: 'apps/showcase/page', label: 'app/(main)/page.tsx' },

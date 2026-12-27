@@ -7,7 +7,7 @@ import {
   useRouting,
   type AppMenuItem,
   type BenthicLinkProps,
-} from '@nack/theme-benthic';
+} from '@nattawut-su/theme-benthic';
 import { BenthicProvider as NextProvider } from '../next';
 
 const next = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));

@@ -15,7 +15,7 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
-import { useLayout } from '@nack/theme-benthic';
+import { useLayout } from '@nattawut-su/theme-benthic';
 import { Layers, Palette, Search, Settings, Shield, Sparkles, Waves } from 'lucide-react';
 
 export default function LandingPage() {
@@ -61,7 +61,7 @@ export default function LandingPage() {
             Deep-Sea Clarity for Modern Next.js Applications
           </Title>
           <Text size="lg" c="dimmed">
-            @nack/theme-benthic delivers a native Mantine v10 AppShell, 3 sidebar modes, OKLCH presets,
+            @nattawut-su/theme-benthic delivers a native Mantine v10 AppShell, 3 sidebar modes, OKLCH presets,
             Spotlight search, Charts, and Tailwind CSS v4 Cascade Layers — ready in minutes.
           </Text>
           <Group mt="md">

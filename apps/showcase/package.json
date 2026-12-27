@@ -1,6 +1,6 @@
 {
-  "name": "@nack/showcase",
-  "version": "1.0.0",
+  "name": "@nattawut-su/showcase",
+  "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,7 @@
     "@mantine/modals": "10.0.0-alpha.1",
     "@mantine/notifications": "10.0.0-alpha.1",
     "@mantine/spotlight": "10.0.0-alpha.1",
-    "@nack/theme-benthic": "workspace:*",
+    "@nattawut-su/theme-benthic": "workspace:*",
     "@tanstack/match-sorter-utils": "^9.2.6",
     "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.4",

@@ -32,7 +32,7 @@ import {
   Upload,
   UserCheck,
 } from 'lucide-react';
-import type { AppMenuItem } from '@nack/theme-benthic';
+import type { AppMenuItem } from '@nattawut-su/theme-benthic';
 
 export const showcaseMenu: AppMenuItem[] = [
   {
