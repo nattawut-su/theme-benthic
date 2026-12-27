@@ -101,13 +101,13 @@ See the [security guide](docs/security.md) for menu migration, storage boundarie
 
 See **[docs/installation-guide.md](./docs/installation-guide.md)** for the full step-by-step consumer installation guide (both **GitHub Packages** and **offline `.tgz`** from GitHub Releases, plus Next.js App Router, React + Vite, CI/CD, and Docker BuildKit secrets), and **[packages/theme/README.md](./packages/theme/README.md)** for Layout Shell props, Spotlight, Modals, Notifications, Charts, and theming APIs.
 
-สร้างไฟล์สำหรับติดตั้งแบบออฟไลน์ด้วย `pnpm pack:theme` จาก root ของ workspace แล้วนำไฟล์ `nattawut-su-theme-benthic-0.1.0.tgz` ที่ได้ไปติดตั้งในแอปปลายทาง หรือติดตั้งจาก GitHub Packages (`https://npm.pkg.github.com`) ชื่อ `theme-benthic-monorepo` ใช้กับ workspace ภายในเท่านั้น
+สร้างไฟล์สำหรับติดตั้งแบบออฟไลน์ด้วย `pnpm pack:theme` จาก root ของ workspace แล้วนำไฟล์ `nattawut-su-theme-benthic-0.2.0.tgz` ที่ได้ไปติดตั้งในแอปปลายทาง หรือติดตั้งจาก GitHub Packages (`https://npm.pkg.github.com`) ชื่อ `theme-benthic-monorepo` ใช้กับ workspace ภายในเท่านั้น
 
 ## Releasing & Publishing (GitHub Packages + GitHub Releases)
 
 1. อัปเดตเลขเวอร์ชันใน `packages/theme/package.json` (รวมถึง root `package.json` และ `apps/showcase/package.json`) และเพิ่มหัวข้อใน `packages/theme/CHANGELOG.md`
 2. Commit และ push ขึ้น `main` แล้วรอ workflow **CI** (`.github/workflows/ci.yml`) ผ่าน
-3. สร้างและ push Git tag `v<version>` (เช่น `git tag -a v0.1.0 -m "Release v0.1.0" && git push origin v0.1.0`) เพื่อให้ workflow **Release & Publish** (`.github/workflows/release.yml`) ตรวจความตรงกันของ tag กับเวอร์ชัน, ตรวจว่า commit อยู่บน `main`, รัน `lint`/`test`/`build`, publish `@nattawut-su/theme-benthic` ขึ้น GitHub Packages และสร้าง GitHub Release พร้อมแนบ `.tgz`
+3. สร้างและ push Git tag `v<version>` (เช่น `git tag -a v0.2.0 -m "Release v0.2.0" && git push origin v0.2.0`) เพื่อให้ workflow **Release & Publish** (`.github/workflows/release.yml`) ตรวจความตรงกันของ tag กับเวอร์ชัน, ตรวจว่า commit อยู่บน `main`, รัน `lint`/`test`/`build`, publish `@nattawut-su/theme-benthic` ขึ้น GitHub Packages และสร้าง GitHub Release พร้อมแนบ `.tgz`
 
 ## Docker Deployment
 

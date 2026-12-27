@@ -196,7 +196,7 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 
 Use `to: '/settings#profile'` for internal navigation and `url: 'https://example.org'` for external links. Replace relative paths with root-relative paths and give scheme-relative URLs an explicit protocol. HTTP intranet URLs are supported. Do not combine both properties or embed credentials. Invalid entries are disabled without links or commands and excluded from Spotlight. Blank targets receive `noopener noreferrer`. Both `useRouting().Link` and `navigate` require internal paths, including with custom adapters.
 
-Validate backend data and trusted domains in your application. Render plain text or sanitize rich HTML before use. Theme storage is for display preferences only. Use `configStorage={null}` to disable it and `configLocked` for fixed preferences. See the [security guide](../../docs/security.md) for deployment and rollback.
+Validate backend data and trusted domains in your application. Render plain text or sanitize rich HTML before use. Theme storage is for display preferences only. Use `configStorage={null}` to disable it and `configLocked` for fixed preferences. See the [security guide](https://github.com/nattawut-su/theme-benthic/blob/v0.2.0/docs/security.md) for deployment and rollback.
 
 ## Content Security Policy (optional)
 
@@ -204,7 +204,7 @@ Generate a fresh, unpredictable nonce for each HTML response on the server. Use 
 
 ### Next.js App Router
 
-The Showcase includes a complete [Proxy](../../apps/showcase/proxy.ts), [policy builder](../../apps/showcase/csp.ts) and [server layout](../../apps/showcase/app/layout.tsx). Production defaults to `report-only`, development and tests to `off`. Explicit `CSP_MODE` takes precedence. Restart the same dynamic build with `enforce` after testing or `report-only` to roll back. Never cache or replay HTML with a nonce.
+The Showcase includes a complete [Proxy](https://github.com/nattawut-su/theme-benthic/blob/v0.2.0/apps/showcase/proxy.ts), [policy builder](https://github.com/nattawut-su/theme-benthic/blob/v0.2.0/apps/showcase/csp.ts) and [server layout](https://github.com/nattawut-su/theme-benthic/blob/v0.2.0/apps/showcase/app/layout.tsx). Production defaults to `report-only`, development and tests to `off`. Explicit `CSP_MODE` takes precedence. Restart the same dynamic build with `enforce` after testing or `report-only` to roll back. Never cache or replay HTML with a nonce.
 
 ```powershell
 $env:CSP_MODE = 'report-only'

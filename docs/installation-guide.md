@@ -2,7 +2,7 @@
 
 เอกสารนี้รวบรวมขั้นตอนการติดตั้งและตั้งค่าแพ็กเกจ **`@nattawut-su/theme-benthic`** ในโปรเจกต์ปลายทางอย่างละเอียด ทั้ง **2 วิธี** ได้แก่ การติดตั้งผ่าน **GitHub Packages** และการติดตั้งแบบออฟไลน์จากไฟล์ **`.tgz` (GitHub Releases)**
 
-> แพ็กเกจเป้าหมาย: `@nattawut-su/theme-benthic` (เริ่มต้นที่เวอร์ชัน `0.1.0`)  
+> แพ็กเกจเป้าหมาย: `@nattawut-su/theme-benthic` (ตัวอย่างใช้เวอร์ชัน `0.2.0`)
 > Repository: `https://github.com/nattawut-su/theme-benthic`  
 > คู่มือ API ฉบับเต็ม: [`packages/theme/README.md`](../packages/theme/README.md) | คู่มือสำหรับ AI Agent: [`packages/theme/llms.txt`](../packages/theme/llms.txt)
 
@@ -117,7 +117,7 @@ pnpm add @mantine/data-grid@^10.0.0-alpha.1 @mantine/hooks@^10.0.0-alpha.1 @tans
 ### ขั้นตอน 3.1 — ดาวน์โหลดไฟล์ `.tgz`
 
 - **จาก GitHub Releases (แนะนำ):**  
-  เข้าไปที่ `https://github.com/nattawut-su/theme-benthic/releases` เลือกเวอร์ชันที่ต้องการ (เช่น `v0.1.0`) แล้วดาวน์โหลดไฟล์ `nattawut-su-theme-benthic-0.1.0.tgz`
+  เข้าไปที่ `https://github.com/nattawut-su/theme-benthic/releases` เลือกเวอร์ชันที่ต้องการ (เช่น `v0.2.0`) แล้วดาวน์โหลดไฟล์ `nattawut-su-theme-benthic-0.2.0.tgz`
 - **หรือสร้างเองจาก Monorepo ต้นทาง:**
   ```bash
   pnpm pack:theme
@@ -128,15 +128,15 @@ pnpm add @mantine/data-grid@^10.0.0-alpha.1 @mantine/hooks@^10.0.0-alpha.1 @tans
 
 1. สร้างโฟลเดอร์เก็บไฟล์แพ็กเกจในโปรเจกต์ปลายทาง เช่น `vendor/` และวางไฟล์ไว้ที่:
    ```text
-   vendor/nattawut-su-theme-benthic-0.1.0.tgz
+   vendor/nattawut-su-theme-benthic-0.2.0.tgz
    ```
 2. ติดตั้งแพ็กเกจจากไฟล์ local พร้อม Required Peer Dependencies:
    ```bash
    # pnpm
-   pnpm add ./vendor/nattawut-su-theme-benthic-0.1.0.tgz @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
+   pnpm add ./vendor/nattawut-su-theme-benthic-0.2.0.tgz @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
 
    # หรือ npm
-   npm install ./vendor/nattawut-su-theme-benthic-0.1.0.tgz @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
+   npm install ./vendor/nattawut-su-theme-benthic-0.2.0.tgz @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
    ```
 3. ติดตั้ง PostCSS Plugins และ Optional Packages ตามข้อ **2.3** (2 และ 3)
 

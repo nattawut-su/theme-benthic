@@ -6,18 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Security
-
-- Behavior change for menus and routing. Use a single leading slash for `to`, `Link` and `navigate`. Move absolute HTTP(S) destinations to `url`. Invalid or mixed destinations lose links and commands and are skipped by Spotlight. Blank targets now include `noopener noreferrer`.
-- Normalize runtime layout updates before applying configuration locks.
+## [0.2.0] - 2026-12-27
 
 ### Added
 
-- Optional `nonce` on BenthicProvider (core and Next.js) for Mantine styles and overlay scroll locks. Showcase supports report-only and enforced CSP.
+- Added an optional `nonce` prop to `BenthicProvider` in both the core and Next.js entry points. Mantine styles and overlay scroll locks use the initial document nonce across client-side navigation.
+- Added a [security guide](https://github.com/nattawut-su/theme-benthic/blob/v0.2.0/docs/security.md) covering menu migration, theme storage, backend data, rich text, Docker deployment and CSP rollback.
 
 ### Changed
 
+- **Menu migration** — Use root-relative paths with a single leading slash for `to`, `useRouting().Link` and `navigate`. Change `users` to `/users` and move absolute HTTP(S) destinations to `url`. Specify only one destination per item. HTTP remains supported for intranet links.
 - Moved static layout and configurator styles into the components layer of `styles.css`.
+
+### Security
+
+- All six menu modes, nested menus, flyouts and Spotlight now reject ambiguous URLs, including scheme-relative links, embedded credentials, raw whitespace, control characters and backslashes. External destinations require HTTP or HTTPS, blocking schemes such as `javascript:`, `data:` and `file:`.
+- Invalid menu items are disabled without an `href` or executable command. Spotlight omits them. Native, Next.js and custom routers reject invalid internal paths before navigation. Development warnings omit the rejected URL.
+- Links with `target="_blank"` now include `noopener noreferrer` and preserve other safe `rel` values.
+- Runtime layout updates now fall back to the previous value for invalid fields before applying `configLocked` rules.
+
+### Showcase & Infrastructure
+
+- HTML and API responses now set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` and a restrictive `Permissions-Policy` even when CSP is off. Clipboard and fullscreen remain available. Removed `X-Powered-By`.
+- Production defaults to `CSP_MODE=report-only`. Development and tests default to `off`. Dynamic rendering supports switching to `enforce` or rolling back to `report-only` without rebuilding. With CSP enabled, each HTML response gets a fresh nonce and `Cache-Control: private, no-store`. Mantine inline style attributes remain allowed.
+- Production file selection now previews names and sizes locally. POST `/api/upload` returns 404 before reading the body. Development accepts up to five files, 5 MiB each and 10 MiB per request including multipart overhead. The handler checks both declared and streamed sizes.
+- Docker builder and runner stages now share the `CSP_MODE` build argument, defaulting to `report-only`. The non-root standalone runner accepts a runtime override. Expanded `.dockerignore` to exclude nested environment files, registry configuration, credentials, private keys and local caches.
 
 ## [0.1.0] - 2026-12-27
 
