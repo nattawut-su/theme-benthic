@@ -11,8 +11,10 @@ import type {
   TopbarStyle,
 } from '../types/layout';
 
+/** Default `window.localStorage` key used by `createLocalStorageConfigStorage()`. */
 export const DEFAULT_STORAGE_KEY = 'benthic-layout-config';
 
+/** Default Benthic `LayoutConfig` values used when no overrides or stored config exist. */
 export const DEFAULT_LAYOUT_CONFIG: LayoutConfig = {
   menuMode: 'static',
   colorScheme: 'light',
@@ -63,6 +65,11 @@ function normalizeMenuMode(value: unknown, fallback: MenuMode): MenuMode {
   return fallback;
 }
 
+/**
+ * Validates and normalizes an untrusted/partial config payload (e.g. JSON from a backend API or `localStorage`)
+ * into a complete `LayoutConfig`, migrating legacy `menuMode: 'mini'` to `'slim'`.
+ * Safe to use in React Server Components via `@nack/theme-benthic/server`.
+ */
 export function normalizeLayoutConfig(
   input: unknown,
   fallback: LayoutConfig = DEFAULT_LAYOUT_CONFIG
@@ -104,6 +111,7 @@ export function normalizeLayoutConfig(
   };
 }
 
+/** Shallow equality check across all 6 fields of `LayoutConfig`. */
 export function areLayoutConfigsEqual(a: LayoutConfig, b: LayoutConfig): boolean {
   return (
     a.menuMode === b.menuMode &&
@@ -115,6 +123,7 @@ export function areLayoutConfigsEqual(a: LayoutConfig, b: LayoutConfig): boolean
   );
 }
 
+/** Expands `ConfigLockedOption` (`boolean` or partial object) into a complete per-field lock map. */
 export function resolveLockedConfig(configLocked?: ConfigLockedOption): LockedLayoutConfig {
   if (configLocked === true) {
     return {
@@ -148,10 +157,12 @@ export function resolveLockedConfig(configLocked?: ConfigLockedOption): LockedLa
   };
 }
 
+/** Returns `true` when every field in `LockedLayoutConfig` is locked. */
 export function isFullyLockedConfig(locked: LockedLayoutConfig): boolean {
   return LAYOUT_CONFIG_KEYS.every((key) => locked[key]);
 }
 
+/** Enforces locked fields from `initialConfig` over a candidate `LayoutConfig`. */
 export function applyLockedConfig(
   candidate: LayoutConfig,
   initialConfig: LayoutConfig,
@@ -167,6 +178,7 @@ export function applyLockedConfig(
   };
 }
 
+/** Creates the default synchronous `window.localStorage` persistence adapter. */
 export function createLocalStorageConfigStorage(
   storageKey: string = DEFAULT_STORAGE_KEY
 ): BenthicConfigStorage {

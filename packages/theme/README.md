@@ -343,17 +343,80 @@ export function UsersGrid({ users }: { users: User[] }) {
 }
 ```
 
+## API Reference
+
+### `<BenthicProvider />` Props
+
+Available on `@nack/theme-benthic` (and `@nack/theme-benthic/next` with `router` pre-wired):
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `defaultConfig` | `Partial<LayoutConfig>` | `DEFAULT_LAYOUT_CONFIG` | Initial/fallback config (also enforced for locked fields) |
+| `storageKey` | `string` | `'benthic-layout-config'` | `localStorage` key, or user/session reload identity key for custom `configStorage` |
+| `configStorage` | `BenthicConfigStorage \| null` | `localStorage` adapter | Pluggable sync/async `{ load, save, remove? }`; pass `null` to disable storage completely |
+| `configSaveMode` | `'auto' \| 'manual'` | `'auto'` | `'auto'` persists via serial coalescing queue; `'manual'` batches edits behind **Save Changes** |
+| `configLocked` | `boolean \| Partial<Record<keyof LayoutConfig, boolean>>` | `false` | Lock all fields (`true`) or specific fields (`{ theme: true, topbarStyle: true }`) |
+| `onConfigChange` | `(config: LayoutConfig) => void` | — | Fires only after persistence succeeds (not on initial load, draft edit, or error) |
+| `onConfigReset` | `(config: LayoutConfig) => void` | — | Fires only after `resetLayoutConfig()` succeeds |
+| `onStorageError` | `(error: unknown, op: 'load' \| 'save' \| 'remove') => void` | — | Error hook for failed `configStorage` operations |
+| `router` | `BenthicRouter` | Browser links | SPA router adapter (`{ pathname, navigate, Link }`) for Vite/SPA apps |
+| `notificationsProps` | `NotificationsProps` | `{ position: 'top-right' }` | Forwarded to Mantine `<Notifications />` |
+| `themeOverrides` | `MantineThemeOverride` | — | Merged into `createBenthicTheme()` |
+
+### `<Layout />` Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `menuModel` | `AppMenuItem[]` | — | Navigation tree (`to` for internal routes, `url` for external links) |
+| `brandName` | `string` | `'BENTHIC'` | Brand label in topbar and default footer |
+| `brandLogo` | `ReactNode` | Monogram badge | Custom logo node in topbar |
+| `footer` | `ReactNode` | `<AppFooter />` | Custom footer replacement |
+| `topbarActions` | `ReactNode` | — | Extra action buttons in topbar |
+| `userMenu` | `ReactNode` | — | User account menu slot in topbar |
+| `enableSpotlight` | `boolean` | `true` | Enables `Ctrl+K` / `/` Command Spotlight |
+| `spotlightActions` | `(SpotlightActionData \| SpotlightActionGroupData)[]` | — | Additional Spotlight actions/groups |
+| `showConfigButton` | `boolean` | `true` | Shows configurator button/drawer and Spotlight config actions |
+| `showColorSchemeToggle` | `boolean` | `true` | Shows Light/Dark toggle in topbar and Spotlight |
+
+### `useLayout()` Return Value
+
+| Member | Type | Purpose |
+| --- | --- | --- |
+| `layoutConfig` / `setLayoutConfig` | `LayoutConfig` / setter | Effective config (live preview in `manual` mode; respects `lockedConfig`) |
+| `saveLayoutConfig()` | `() => Promise<boolean>` | Persists current config via `configStorage.save` |
+| `discardLayoutConfig()` | `() => void` | Reverts unsaved draft edits (and `colorScheme`) to last committed config |
+| `resetLayoutConfig()` | `() => Promise<boolean>` | Pessimistic reset via `configStorage.remove` (or `save(defaultConfig)` fallback) |
+| `reloadLayoutConfig()` | `() => Promise<LayoutConfig>` | Re-runs `configStorage.load()` (e.g. right after login) |
+| `configSaveMode` | `'auto' \| 'manual'` | Active save mode |
+| `lockedConfig` / `isConfigFullyLocked` | `Readonly<LockedLayoutConfig>` / `boolean` | Per-field and full lock state |
+| `hasUnsavedConfig` | `boolean` | `true` when current config differs from last saved config |
+| `isConfigLoading` / `isConfigSaving` | `boolean` | Async load and save/reset status flags |
+| `configError` | `unknown` | Last storage error (`null` when healthy) |
+| `layoutState` / `onMenuToggle` / `openConfigSidebar` / `closeConfigSidebar` | state & handlers | Transient navigation drawer and configurator visibility controls |
+
+### Benthic CSS Tokens (`@nack/theme-benthic/styles.css`)
+
+| Token | Role |
+| --- | --- |
+| `--benthic-main-bg`, `--benthic-surface-bg` | Main canvas and surface backgrounds |
+| `--benthic-sidebar-bg`, `--benthic-sidebar-border` | Sidebar surface and divider border |
+| `--benthic-topbar-bg`, `--benthic-topbar-fg`, `--benthic-topbar-muted`, `--benthic-topbar-hover`, `--benthic-topbar-border` | Topbar colors (adapts to dark mode, 6 presets, and `surface` style) |
+| `--benthic-inline-active-fg`, `--benthic-inline-active-indicator` | Active link text and underline in `inline` menu mode |
+
 ## AI Coding Guide / Consumer Rules
 
-Copy this snippet into your consumer project's `AGENTS.md`, `CLAUDE.md`, or `.cursorrules` so AI coding assistants use `@nack/theme-benthic` and Mantine v10 accurately:
+You can point AI coding assistants to `node_modules/@nack/theme-benthic/llms.txt` or copy this snippet into your consumer project's `AGENTS.md`, `CLAUDE.md`, or `.cursorrules`:
 
 ```markdown
 ## UI Theme & Mantine v10 Rules
 
 - **Package boundaries**:
   - Import Mantine UI components and APIs directly from `@mantine/core`, `@mantine/notifications`, `@mantine/modals`, `@mantine/spotlight` (required peer dependencies, minimum `^10.0.0-alpha.1`), and optional `@mantine/hooks`, `@mantine/charts`, or `@mantine/data-grid` when installed.
-  - Import Benthic Layout Shell (`Layout`, `AppConfig`, `useLayout`), theme presets (`createBenthicTheme`), and `cn` from `@nack/theme-benthic`.
-  - In Next.js App Router, import `BenthicProvider` from `@nack/theme-benthic/next` and `BenthicColorSchemeScript` / `mantineHtmlProps` from `@nack/theme-benthic/server` (keep Root `app/layout.tsx` as a Server Component).
+  - Import Benthic Layout Shell (`Layout`, `AppConfig`, `useLayout`), theme presets (`createBenthicTheme`), config helpers (`normalizeLayoutConfig`, `createLocalStorageConfigStorage`), and `cn` from `@nack/theme-benthic`.
+  - In Next.js App Router, import `BenthicProvider` from `@nack/theme-benthic/next` and `BenthicColorSchemeScript` / `mantineHtmlProps` / `normalizeLayoutConfig` from `@nack/theme-benthic/server` (keep Root `app/layout.tsx` as a Server Component; wrap `<BenthicProvider>` in a `'use client'` `AppProviders` component when passing `configStorage` or callbacks).
+- **Persistence & Theme Locking**:
+  - Use `configStorage` (`{ load, save, remove? }`) + `configSaveMode="manual"` for backend API persistence; change `storageKey` (e.g. `user-${userId}`) or call `useLayout().reloadLayoutConfig()` after login; pass `configStorage={null}` to disable `localStorage`.
+  - Use `configLocked` (`true` for a single fixed theme, or `{ theme: true, topbarStyle: true }` for partial locking) and pair full light/dark lock with `<BenthicColorSchemeScript forceColorScheme="light" />` in `<head>`.
 - **Styles**:
   - Load `@nack/theme-benthic/styles.css` once (includes Mantine `core`, `notifications`, and `spotlight` layered CSS + Benthic tokens).
   - If using `@mantine/charts` or `@mantine/data-grid`, add `@import '@mantine/charts/styles.layer.css';` / `@import '@mantine/data-grid/styles.layer.css';` after `@nack/theme-benthic/styles.css`.

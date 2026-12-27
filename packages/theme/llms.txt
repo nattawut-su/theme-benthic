@@ -1,0 +1,305 @@
+# @nack/theme-benthic — LLM / AI Coding Agent Guide
+
+> Benthic React theme, responsive Mantine v10 `AppShell` (6 menu types, 6 OKLCH presets), pluggable backend config persistence (`configStorage` + `configSaveMode`), and single/partial theme locking (`configLocked`). Works with React + Vite and Next.js App Router.
+
+## 1. Installation, Peer Dependencies & Build Config
+
+### Required Packages (`react ^19.2.0`, `react-dom ^19.2.0`)
+```bash
+pnpm add @nack/theme-benthic @mantine/core@^10.0.0-alpha.1 @mantine/notifications@^10.0.0-alpha.1 @mantine/modals@^10.0.0-alpha.1 @mantine/spotlight@^10.0.0-alpha.1
+```
+
+### Optional Mantine Packages (install only when used)
+```bash
+pnpm add @mantine/hooks@^10.0.0-alpha.1
+pnpm add @mantine/charts@^10.0.0-alpha.1 recharts
+pnpm add @mantine/data-grid@^10.0.0-alpha.1 @mantine/hooks@^10.0.0-alpha.1 @tanstack/react-table @tanstack/match-sorter-utils @tanstack/react-virtual
+```
+
+### Next.js `next.config.ts` (Required for Next.js >=15)
+```ts
+import type { NextConfig } from 'next';
+
+const nextConfig: NextConfig = {
+  transpilePackages: ['@nack/theme-benthic'],
+  experimental: {
+    optimizePackageImports: [
+      '@mantine/core',
+      '@mantine/hooks',
+      '@mantine/notifications',
+      '@mantine/modals',
+      '@mantine/spotlight',
+      '@mantine/charts',
+      '@mantine/data-grid',
+    ],
+  },
+};
+
+export default nextConfig;
+```
+
+### PostCSS (`postcss.config.mjs`)
+```js
+const config = {
+  plugins: {
+    'postcss-preset-mantine': {},
+    'postcss-simple-vars': {
+      variables: {
+        'mantine-breakpoint-xs': '36em',
+        'mantine-breakpoint-sm': '48em',
+        'mantine-breakpoint-md': '62em',
+        'mantine-breakpoint-lg': '75em',
+        'mantine-breakpoint-xl': '88em',
+      },
+    },
+    '@tailwindcss/postcss': {}, // omit if not using Tailwind CSS v4
+  },
+};
+
+export default config;
+```
+
+## 2. Hard Boundaries & Provider Rules (Always Follow)
+
+- **UI components come from `@mantine/*` directly**: import `Button`, `Card`, `Grid`, `Modal`, `Table`, `TextInput`, etc. from `@mantine/core`, `notifications` from `@mantine/notifications`, `modals` from `@mantine/modals`, `spotlight` from `@mantine/spotlight`, and optional `@mantine/hooks`, `@mantine/charts`, `@mantine/data-grid`.
+- **DO NOT mount duplicate providers**: `BenthicProvider` ALREADY wraps `MantineProvider`, `ModalsProvider`, `<Notifications position="top-right" />`, `LayoutContext`, and `RoutingProvider`. Call `notifications.show(...)` and `modals.openConfirmModal(...)` directly inside the tree; pass `notificationsProps` or `themeOverrides` to `BenthicProvider` to customize them.
+- **Layout Shell, Provider & Theme helpers come from `@nack/theme-benthic`**: `Layout`, `AppTopbar`, `AppSidebar`, `AppHorizontalMenu`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, `AppSpotlight`, `BenthicProvider` (Vite/SPA), `useLayout`, `useRouting`, `createBenthicTheme`, `BENTHIC_COLOR_TUPLE`, `BENTHIC_THEME_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_STORAGE_KEY`, `normalizeLayoutConfig`, `areLayoutConfigsEqual`, `resolveLockedConfig`, `isFullyLockedConfig`, `applyLockedConfig`, `createLocalStorageConfigStorage`, `cn`.
+- **Next.js App Router entrypoints**:
+  - Import `BenthicProvider` from **`@nack/theme-benthic/next`** (auto-wires `next/navigation` + `next/link`).
+  - Import `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, `normalizeLayoutConfig` from **`@nack/theme-benthic/server`** (RSC-safe, no `"use client"`).
+  - **NEVER** add `'use client'` to Next.js Root `app/layout.tsx`. When passing function props (`configStorage`, `onConfigChange`, `onConfigReset`, `onStorageError`), wrap `<BenthicProvider>` inside a dedicated `'use client'` component (e.g. `AppProviders.tsx`).
+
+## 3. Mantine v10 Breaking Changes (Do Not Use v7/v8 Props)
+
+- `Grid` uses `gap` (NOT `gutter`).
+- `Collapse` uses `expanded` (NOT `in`).
+- `Tree` uses `store` (NOT `tree`).
+- `NavLink` without `href` renders a `<button>` by default.
+
+## 4. Stylesheet Import Order & Tailwind v4 Bridge
+
+### Tailwind CSS v4 Hybrid App (`app/globals.css`)
+```css
+@layer theme, base, mantine, components, utilities;
+@import 'tailwindcss';
+@import '@nack/theme-benthic/styles.css';
+/* Optional, only when installed: */
+@import '@mantine/charts/styles.layer.css';
+@import '@mantine/data-grid/styles.layer.css';
+@import '@nack/theme-benthic/tailwind.css';
+```
+
+### Standard App Without Tailwind
+```css
+@import '@nack/theme-benthic/styles.css';
+/* Optional, only when installed: */
+@import '@mantine/charts/styles.layer.css';
+@import '@mantine/data-grid/styles.layer.css';
+```
+
+### Tailwind v4 Bridge Classes (`@nack/theme-benthic/tailwind.css`)
+- Dark variant: `dark:*` is bound to `[data-mantine-color-scheme='dark']`.
+- Mapped color utilities: `bg-background`, `text-foreground`, `bg-card`, `text-card-foreground`, `bg-primary`, `text-primary`, `bg-primary-light`, `text-muted-foreground`, `border-border`, `bg-topbar`, `text-topbar-foreground`, `border-topbar-border`, `bg-sidebar`, `border-sidebar-border`.
+- Mapped radius utilities: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-xl`.
+
+## 5. Layout Shell, `AppMenuItem` & Full-Page Routes
+
+### Main Shell (`<Layout />`)
+```tsx
+import { Home, Settings } from 'lucide-react';
+import { Layout, type AppMenuItem } from '@nack/theme-benthic';
+
+const menuModel: AppMenuItem[] = [
+  {
+    label: 'Home',
+    items: [{ label: 'Dashboard', icon: <Home size={16} />, to: '/' }],
+  },
+  {
+    label: 'Workspace',
+    items: [
+      { label: 'Settings', icon: <Settings size={16} />, to: '/settings', badge: 'NEW' },
+      { label: 'Docs', url: 'https://mantine.dev', target: '_blank' },
+    ],
+  },
+];
+
+export function MainShell({ children }: { children: React.ReactNode }) {
+  return (
+    <Layout
+      menuModel={menuModel}
+      brandName="MY APP"
+      enableSpotlight
+      showConfigButton
+      showColorSchemeToggle
+    >
+      {children}
+    </Layout>
+  );
+}
+```
+- `AppMenuItem` fields: `label` (required), `icon?`, `items?` (nested children), `to?` (internal SPA/Next route), `url?` (external anchor URL), `target?`, `badge?`, `badgeColor?`, `visible?` (`false` hides item), `disabled?`, `replaceUrl?`, `seperator?` (note spelling), `preventExact?`, `class?`, `command?`.
+- `Layout` props: `menuModel`, `brandName`, `brandLogo`, `footer`, `topbarActions`, `userMenu`, `enableSpotlight` (default `true`), `spotlightActions`, `showConfigButton` (default `true`), `showColorSchemeToggle` (default `true`).
+- **Full-page routes (Auth / Landing / 404)**: do NOT wrap with `<Layout />`; render `{children}` directly plus optional `<AppConfig simple />` (hides `Menu Type` and `Topbar Style`, and renders `null` when fully locked).
+
+## 6. `LayoutConfig`, `useLayout()` & `useRouting()`
+
+### `LayoutConfig` Shape & Valid Values
+```ts
+type LayoutConfig = {
+  menuMode: 'static' | 'overlay' | 'slim' | 'slim-plus' | 'horizontal' | 'inline'; // default: 'static' (legacy 'mini' -> 'slim')
+  colorScheme: 'light' | 'dark' | 'auto'; // default: 'light'
+  theme: 'benthic' | 'teal' | 'indigo' | 'green' | 'orange' | 'pink'; // default: 'benthic'
+  topbarStyle: 'brand' | 'surface'; // default: 'brand'
+  scale: number; // integer 12..16, default: 14
+  radius: 'xs' | 'sm' | 'md' | 'lg' | 'xl'; // default: 'md'
+};
+```
+
+### `useLayout()` Return Members
+- State: `layoutConfig`, `configSaveMode`, `lockedConfig`, `isConfigFullyLocked`, `hasUnsavedConfig`, `isConfigLoading`, `isConfigSaving`, `configError`, `layoutState`.
+- Actions: `setLayoutConfig`, `saveLayoutConfig()` (`Promise<boolean>`), `discardLayoutConfig()`, `resetLayoutConfig()` (`Promise<boolean>`, pessimistic: keeps UI unchanged on error), `reloadLayoutConfig()` (`Promise<LayoutConfig>`), `setLayoutState`, `onMenuToggle()`, `openConfigSidebar()`, `closeConfigSidebar()`.
+
+### `useRouting()` Return Members
+- `{ pathname, navigate, Link }` — resolves to Next.js adapter under `@nack/theme-benthic/next`, custom `router` prop in Vite, or default browser navigation.
+
+## 7. Recipes
+
+### A. Next.js SSR-Loaded Config + Client Backend Sync (No Initial Layout Shift)
+```tsx
+// app/layout.tsx (Server Component — NO 'use client')
+import { BenthicColorSchemeScript, mantineHtmlProps, normalizeLayoutConfig } from '@nack/theme-benthic/server';
+import { AppProviders } from './app-providers';
+import './globals.css';
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const serverRawConfig = await fetchUserThemeConfigFromJavaApi(); // returns Partial<LayoutConfig> | null
+  const initialConfig = normalizeLayoutConfig(serverRawConfig);
+
+  return (
+    <html lang="en" {...mantineHtmlProps}>
+      <head>
+        <BenthicColorSchemeScript defaultColorScheme={initialConfig.colorScheme} />
+      </head>
+      <body>
+        <AppProviders initialConfig={initialConfig}>{children}</AppProviders>
+      </body>
+    </html>
+  );
+}
+```
+
+```tsx
+// app/app-providers.tsx
+'use client';
+import { useMemo } from 'react';
+import { notifications } from '@mantine/notifications';
+import { BenthicProvider } from '@nack/theme-benthic/next'; // or '@nack/theme-benthic' in Vite
+import type { BenthicConfigStorage, LayoutConfig } from '@nack/theme-benthic';
+
+export function AppProviders({
+  userId,
+  initialConfig,
+  children,
+}: {
+  userId?: string;
+  initialConfig?: Partial<LayoutConfig>;
+  children: React.ReactNode;
+}) {
+  const storage = useMemo<BenthicConfigStorage>(() => ({
+    async load() {
+      const res = await fetch('/api/v1/user/theme-config', { credentials: 'include' });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    },
+    async save(config) {
+      const res = await fetch('/api/v1/user/theme-config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    },
+    async remove() {
+      const res = await fetch('/api/v1/user/theme-config', { method: 'DELETE', credentials: 'include' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    },
+  }), []);
+
+  return (
+    <BenthicProvider
+      defaultConfig={initialConfig}
+      storageKey={userId ? `user-${userId}` : 'guest'}
+      configStorage={storage}
+      configSaveMode="manual"
+      onConfigChange={() => notifications.show({ title: 'Saved', message: 'Theme settings saved' })}
+      onStorageError={(_err, op) =>
+        notifications.show({ color: 'red', title: 'Sync failed', message: `Could not ${op} theme settings` })
+      }
+    >
+      {children}
+    </BenthicProvider>
+  );
+}
+```
+- `configSaveMode="manual"` renders **Save Changes**, **Discard**, **Reset to Defaults**, and an unsaved dot indicator on `AppTopbar`.
+- `configSaveMode="auto"` (default) uses a serial coalescing queue for async `save()` to prevent out-of-order `PUT` races.
+- Changing `storageKey` (e.g. after login) or calling `useLayout().reloadLayoutConfig()` re-fetches from `configStorage.load()`. Passing an inline `configStorage` object does NOT trigger repeated `load()` calls on re-render.
+- If `remove` is omitted on `configStorage`, `resetLayoutConfig()` falls back to `save(defaultConfig)`.
+- Pass `configStorage={null}` to disable all `localStorage` reads/writes completely (in-memory only, pair with `defaultConfig` + `onConfigChange` / `onConfigReset` when server-driven).
+
+### B. Single Fixed Theme (Fully Locked) or Partial Brand Lock
+```tsx
+// Full lock — no configurator, no color-scheme toggle, no Spotlight theme actions, no localStorage/storage calls
+<BenthicColorSchemeScript forceColorScheme="light" />
+<BenthicProvider
+  defaultConfig={{ theme: 'indigo', colorScheme: 'light', menuMode: 'static', topbarStyle: 'brand' }}
+  configLocked
+>
+  {children}
+</BenthicProvider>
+
+// Partial lock — pin corporate preset & topbar style while letting users change Dark Mode / Scale / Menu Type
+<BenthicProvider
+  defaultConfig={{ theme: 'benthic', topbarStyle: 'brand' }}
+  configLocked={{ theme: true, topbarStyle: true }}
+>
+  {children}
+</BenthicProvider>
+```
+
+### C. React + Vite + React Router 7
+```tsx
+import { BrowserRouter, Link, useLocation, useNavigate } from 'react-router';
+import { BenthicProvider, Layout, type BenthicLinkProps } from '@nack/theme-benthic';
+import '@nack/theme-benthic/styles.css';
+
+function RouterLink({ href, ...props }: BenthicLinkProps) {
+  return <Link to={href} {...props} />;
+}
+
+function AppShell() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  return (
+    <BenthicProvider router={{ pathname, navigate, Link: RouterLink }}>
+      <Layout menuModel={menuModel}>{/* <Routes>...</Routes> */}</Layout>
+    </BenthicProvider>
+  );
+}
+
+// Mount inside <BrowserRouter><AppShell /></BrowserRouter>
+```
+
+### D. DataGrid (`@mantine/data-grid`)
+Use `useDataGrid` + `<DataGrid store={store}>` directly from `@mantine/data-grid` (and load `@mantine/data-grid/styles.layer.css` after `@nack/theme-benthic/styles.css`).
+
+## 8. CSS Semantic Tokens (`@nack/theme-benthic/styles.css`)
+
+Use these CSS variables instead of hardcoded hex/RGB colors:
+- `--benthic-main-bg`, `--benthic-surface-bg`
+- `--benthic-sidebar-bg`, `--benthic-sidebar-border`
+- `--benthic-topbar-bg`, `--benthic-topbar-fg`, `--benthic-topbar-muted`, `--benthic-topbar-hover`, `--benthic-topbar-border`
+- `--benthic-inline-active-fg`, `--benthic-inline-active-indicator`
+- Standard Mantine v10 tokens: `--mantine-primary-color-filled`, `--mantine-color-text`, `--mantine-color-dimmed`, `--mantine-color-default-border`, `--mantine-radius-default`

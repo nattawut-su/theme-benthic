@@ -248,3 +248,28 @@
 
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - ทดสอบหน้าจอจริงบนเบราว์เซอร์สำหรับ `configSaveMode="manual"` (Save / Discard / Topbar indicator) และ `configLocked` (full / partial) เมื่อนำไปเชื่อมต่อกับแอปจริงหรือ Showcase
+
+
+---
+
+## 2026-12-27 — เพิ่ม JSDoc ครบทุก Public API, สร้าง `llms.txt` + `CHANGELOG.md` และเพิ่ม API Reference ใน `@nack/theme-benthic`
+
+### ขอบเขตและเป้าหมาย
+- ทำให้ `@nack/theme-benthic` อธิบายตัวเองได้ทั้งใน IDE (IntelliSense / `.d.ts`) และสำหรับ AI coding agents ที่อ่านแพ็กเกจจาก `node_modules`
+- จัดทำ `packages/theme/llms.txt` แบบครบถ้วนสำหรับโปรเจกต์ปลายทาง (ทั้ง React + Vite และ Next.js App Router) และเริ่ม `packages/theme/CHANGELOG.md` ตั้งแต่เวอร์ชัน `1.0.0`
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **JSDoc & API Reference**: เพิ่ม JSDoc บน Public API, types และ helpers เพื่อให้ `tsup` emit เข้า `dist/*.d.ts` อัตโนมัติ พร้อมเพิ่มตาราง API Reference (`BenthicProvider`, `Layout`, `useLayout()`, `--benthic-*` CSS tokens) และอัปเดต `AI Coding Guide` ใน `packages/theme/README.md`
+- **AI Guide & Changelog Packaging**: สร้าง `packages/theme/llms.txt` (ครอบคลุม install, `next.config.ts`, `postcss.config.mjs`, ห้ามซ้อน Provider, Mantine v10 breaking changes, Tailwind v4 bridge utilities, `<Layout />` + `AppMenuItem` + `<AppConfig simple />`, `useLayout()`/`useRouting()`, และ recipes จริง) และ `packages/theme/CHANGELOG.md` (`1.0.0`) พร้อมอนุมัติเพิ่ม `"llms.txt"` และ `"CHANGELOG.md"` ใน `"files"` และ `"./llms.txt"` ใน `"exports"` ของ `packages/theme/package.json`
+- **Storybook**: ประเมินแล้วว่ายังไม่จำเป็น/ยังไม่คุ้มในระยะนี้เนื่องจาก UI หลักใช้ `@mantine/*` โดยตรงและมี `apps/showcase` (36 หน้า) อยู่แล้ว
+
+### ไฟล์ที่สร้างและแก้ไข
+- **Theme Package (`packages/theme`)**:
+  - สร้างใหม่: `llms.txt`, `CHANGELOG.md`
+  - แก้ไข: `package.json`, `README.md`, `src/types/layout.ts`, `src/config/storage.ts`, `src/routing/types.ts`, `src/server.ts`, `src/theme/presets.ts`, `src/lib/utils.ts`, `src/layout/context/layoutcontext.tsx`
+- **Context**: `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง monorepo
+- **Theme Build (`pnpm build:theme`)**: ผ่าน และตรวจยืนยันแล้วว่า JSDoc ถูกส่งออกเข้า `dist/index.d.ts` (`18.63 KB`) และ `dist/server.d.ts` (`2.56 KB`)
+- **Tarball Dry-Run (`pnpm --filter @nack/theme-benthic pack --dry-run`)**: ผ่าน — ยืนยันว่าไฟล์ใน tarball ประกอบด้วย `llms.txt`, `CHANGELOG.md`, `README.md`, `package.json` และ `dist/*` ครบถ้วน

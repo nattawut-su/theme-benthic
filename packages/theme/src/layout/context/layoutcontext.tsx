@@ -105,6 +105,7 @@ export const LayoutContext = createContext<LayoutContextProps>({
   closeConfigSidebar: () => {},
 });
 
+/** Accesses Benthic layout state, theme configuration, persistence actions, and lock status. */
 export function useLayout(): LayoutContextProps {
   return useContext(LayoutContext);
 }
@@ -753,6 +754,11 @@ const LayoutBridge = ({
   return <LayoutContext.Provider value={value}>{children}</LayoutContext.Provider>;
 };
 
+/**
+ * Root Benthic provider wrapping Mantine v10 (`MantineProvider`, `ModalsProvider`, `Notifications`),
+ * `LayoutContext` persistence/locking, and `RoutingProvider`.
+ * In Next.js App Router, import the pre-wired wrapper from `@nack/theme-benthic/next`.
+ */
 export const BenthicProvider = ({
   children,
   defaultConfig,

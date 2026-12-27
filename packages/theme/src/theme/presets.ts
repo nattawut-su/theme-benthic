@@ -79,6 +79,7 @@ export interface CreateBenthicThemeOptions {
   overrides?: MantineThemeOverride;
 }
 
+/** Builds a Mantine v10 `MantineThemeOverride` for a Benthic preset, UI scale (`12`–`16`), and border radius. */
 export function createBenthicTheme({
   preset = 'benthic',
   scale = 14,
