@@ -1,3 +1,4 @@
+ARG CSP_MODE=report-only
 FROM node:24-alpine AS base
 RUN npm install -g pnpm@12.31.0
 WORKDIR /app
@@ -9,11 +10,15 @@ COPY apps/showcase/package.json ./apps/showcase/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS builder
+ARG CSP_MODE
+ENV CSP_MODE=$CSP_MODE
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @nattawut-su/theme-benthic build && pnpm --filter @nattawut-su/showcase build
 
 FROM node:24-alpine AS runner
+ARG CSP_MODE
+ENV CSP_MODE=$CSP_MODE
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1

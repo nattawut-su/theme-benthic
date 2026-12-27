@@ -303,3 +303,21 @@
 - **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** ทั้ง monorepo
 - **Tarball Dry-Run (`pnpm --filter @nattawut-su/theme-benthic pack --dry-run`)**: ผ่าน (`@nattawut-su/theme-benthic@0.1.0` ครบทั้ง `dist/*`, `README.md`, `llms.txt`, `CHANGELOG.md`, `package.json`)
 - **Browser MCP Visual Check & Human Acceptance (`HUMAN_ACCEPTED`)**: `NOT_VERIFIED`
+
+---
+
+## 2026-12-27 — เพิ่มความปลอดภัยให้ Theme Library, Next.js Showcase และ Docker
+
+### ขอบเขตและการเปลี่ยนแปลง
+- ตรวจ URL ของเมนูทั้ง 6 โหมด เมนูซ้อน Spotlight และ router ทั้ง native, Next.js และ custom โดยใช้กฎร่วมกัน รายการที่ไม่ผ่านไม่มีลิงก์และไม่เรียกคำสั่ง เพิ่ม `noopener noreferrer` สำหรับ `_blank` และตรวจค่าการตั้งค่าก่อนใช้กฎล็อก
+- เพิ่ม security headers ปิด X-Powered-By และใช้ CSP แบบ dynamic พร้อม nonce ใหม่ต่อ HTML response ค่าเริ่มต้น production เป็น `report-only` ส่วน development และ test เป็น `off`
+- Production แสดงชื่อและขนาดไฟล์ในเบราว์เซอร์เท่านั้น POST `/api/upload` ตอบ 404 ก่อนอ่าน body ส่วน development จำกัด 5 ไฟล์ ไฟล์ละ 5 MiB และทั้ง request รวม multipart ไม่เกิน 10 MiB
+- ปรับ Docker และเอกสาร เพิ่ม[คู่มือความปลอดภัย](../../docs/security.md) พร้อมวิธีเปิดใช้ CSP และย้อนกลับ โดยไม่เปลี่ยน dependency หรือ lockfile
+
+### ผลการตรวจสอบจริง
+- `pnpm test` ผ่าน 48 tests และ `node --test apps/showcase/*.test.mjs` ผ่าน 7 tests รวม 55 tests ผ่าน TypeScript, ESLint และ production build
+- Chrome เปิดครบ 32 หน้าในแต่ละโหมด `off`, `report-only` และ `enforce` ไม่พบ CSP violation หรือ hydration error ระหว่างตรวจ ทดสอบการนำทาง เมนูที่ถูกปฏิเสธด้วยเมาส์และคีย์บอร์ด Configurator, Spotlight, Modal, Drawer, Tooltip, Notifications, Charts, Data Grid, การคัดลอกไอคอน และการเลือกไฟล์โดยไม่มีคำขออัปโหลด
+- เปรียบเทียบภาพ Dashboard และหน้า File ที่ความกว้าง 1440 และ 390 px ภาพ Dashboard ตรงกับ baseline ทั้งสองขนาด หน้า File เปลี่ยนในส่วนเดโม
+- Docker build ผ่าน ทดสอบ standalone ด้วย UID 1001, `--cap-drop=ALL` และ `--security-opt=no-new-privileges` สลับจาก report-only เป็น enforce ด้วย image เดิมได้
+- `pnpm audit --prod` ไม่พบรายการ ส่วน development พบ 7 รายการ (critical 2, high 1, moderate 3, low 1) บันทึกรุ่นที่แนะนำในคู่มือแล้ว ยังไม่ได้อัปเกรด
+- `NOT_VERIFIED` สำหรับ HTTPS/HSTS ของระบบปลายทาง เบราว์เซอร์อื่น และการตรวจรับโดยผู้ใช้ ให้ทดสอบ deployment ก่อนเปิด enforce

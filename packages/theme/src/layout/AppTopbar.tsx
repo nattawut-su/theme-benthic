@@ -60,45 +60,26 @@ const AppTopbar = ({
         gap="sm"
         wrap="nowrap"
         h="100%"
-        style={{ flex: inlineMenu ? 1 : undefined, minWidth: 0 }}
+        className={inlineMenu ? 'benthic-brand-group benthic-grow' : 'benthic-brand-group'}
       >
         <Link
           href="/"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.625rem',
-            textDecoration: 'none',
-            color: 'inherit',
-            minWidth: inlineMenu ? undefined : 168,
-            flexShrink: 0,
-          }}
+          className={inlineMenu ? 'benthic-brand' : 'benthic-brand benthic-brand-wide'}
         >
           {brandLogo ?? (
             <Box
               component="span"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: 32,
-                height: 32,
-                borderRadius: 'var(--mantine-radius-default)',
-                backgroundColor: 'var(--benthic-topbar-hover)',
-                border: '1px solid var(--benthic-topbar-hover)',
-                fontWeight: 700,
-                fontSize: '0.875rem',
-              }}
+              className="benthic-brand-logo"
             >
               {brandName.charAt(0).toUpperCase()}
             </Box>
           )}
-          <Text fw={700} size="lg" style={{ letterSpacing: '-0.02em', color: 'inherit' }}>
+          <Text fw={700} size="lg" className="benthic-brand-title">
             {brandName}
           </Text>
         </Link>
 
-        <Box hiddenFrom={hideDesktopToggle ? 'lg' : undefined} style={{ flexShrink: 0 }}>
+        <Box hiddenFrom={hideDesktopToggle ? 'lg' : undefined} className="benthic-no-shrink">
           <Tooltip label="Toggle menu" openDelay={300}>
             <ActionIcon
               variant="subtle"
@@ -115,7 +96,7 @@ const AppTopbar = ({
         {inlineMenu}
       </Group>
 
-      <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+      <Group gap="xs" wrap="nowrap" className="benthic-no-shrink">
         {enableSpotlight && (
           <UnstyledButton
             type="button"
@@ -126,7 +107,7 @@ const AppTopbar = ({
           >
             <Search size={14} />
             <span>Search...</span>
-            <Kbd size="xs" style={{ marginLeft: 8 }}>
+            <Kbd size="xs" className="benthic-spotlight-key">
               Ctrl+K
             </Kbd>
           </UnstyledButton>
@@ -157,7 +138,9 @@ const AppTopbar = ({
                 onClick={toggleColorScheme}
                 className="benthic-topbar-btn"
               >
-                {isDark ? <Sun size={18} /> : <Moon size={18} />}
+                {/* Match the server markup even when the pre-hydration script selects dark mode. */}
+                <Sun className="benthic-scheme-sun" size={18} />
+                <Moon className="benthic-scheme-moon" size={18} />
               </ActionIcon>
             </Tooltip>
           )}

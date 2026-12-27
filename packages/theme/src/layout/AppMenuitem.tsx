@@ -2,17 +2,12 @@
 
 import type React from 'react';
 import { useContext, useEffect } from 'react';
+import { linkRel, safeMenuItem } from '../routing/destination';
 import { RoutingLink as Link, useRouting } from '../routing/RoutingContext';
 import { Badge, Box, Divider, Menu, NavLink, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { MenuContext } from './context/menucontext';
 import { isDescendantActive, toKeyedMenuItems } from './menu-utils';
 import type { AppMenuItem, AppMenuItemProps } from '@/types/layout';
-
-const activeFlyoutItemStyle: React.CSSProperties = {
-  backgroundColor: 'var(--mantine-primary-color-light)',
-  color: 'var(--mantine-primary-color-light-color)',
-  fontWeight: 600,
-};
 
 function renderFlyoutItems(
   items: AppMenuItem[],
@@ -42,7 +37,7 @@ function renderFlyoutItems(
               <Menu.Sub.Item
                 leftSection={child.icon}
                 disabled={child.disabled}
-                style={hasActiveChild ? activeFlyoutItemStyle : undefined}
+                className={hasActiveChild ? 'benthic-menu-active' : undefined}
               >
                 {child.label}
               </Menu.Sub.Item>
@@ -62,11 +57,12 @@ function renderFlyoutItems(
             href={child.to}
             replace={child.replaceUrl}
             target={child.target}
+            rel={linkRel(child.target)}
             leftSection={child.icon}
             rightSection={badge}
             disabled={child.disabled}
             onClick={onNavigate}
-            style={childActive ? activeFlyoutItemStyle : undefined}
+            className={childActive ? 'benthic-menu-active' : undefined}
           >
             {child.label}
           </Menu.Item>
@@ -80,6 +76,7 @@ function renderFlyoutItems(
             component="a"
             href={child.url}
             target={child.target}
+            rel={linkRel(child.target)}
             leftSection={child.icon}
             rightSection={badge}
             disabled={child.disabled}
@@ -137,6 +134,7 @@ const CompactLeafElement = ({
         href={item.to}
         replace={item.replaceUrl}
         target={item.target}
+        rel={linkRel(item.target)}
         onClick={(event) => {
           item.command?.({
             originalEvent: event as unknown as React.MouseEvent<HTMLElement, MouseEvent>,
@@ -159,6 +157,7 @@ const CompactLeafElement = ({
       <a
         href={item.url}
         target={item.target}
+        rel={linkRel(item.target)}
         className={itemClass}
         data-active={activeAttr}
         aria-label={item.label}
@@ -272,14 +271,19 @@ const CompactMenuItem = ({
   );
 };
 
+function checkedItem(item?: AppMenuItem) {
+  return item && safeMenuItem(item);
+}
+
 const AppMenuitem = ({
-  item,
+  item: rawItem,
   parentKey,
   index = 0,
   root = false,
   variant = 'full',
   onNavigate,
 }: AppMenuItemProps) => {
+  const item = checkedItem(rawItem);
   const { pathname } = useRouting();
   const { activeMenu, setActiveMenu } = useContext(MenuContext);
 
@@ -342,7 +346,7 @@ const AppMenuitem = ({
           c="dimmed"
           px="sm"
           mb={6}
-          style={{ letterSpacing: '0.06em' }}
+          className="benthic-menu-heading"
         >
           {item.label}
         </Text>
@@ -404,6 +408,7 @@ const AppMenuitem = ({
         href={item.to}
         replace={item.replaceUrl}
         target={item.target}
+        rel={linkRel(item.target)}
         label={item.label}
         leftSection={item.icon}
         rightSection={badgeSection}
@@ -427,6 +432,7 @@ const AppMenuitem = ({
       component={item.url ? 'a' : 'button'}
       href={item.url}
       target={item.target}
+      rel={linkRel(item.target)}
       label={item.label}
       leftSection={item.icon}
       rightSection={badgeSection}

@@ -232,6 +232,8 @@ export interface LayoutProps {
 
 /** Props for `<BenthicProvider />` (and `@nattawut-su/theme-benthic/next` with `router` omitted). */
 export interface BenthicProviderProps {
+  /** CSP nonce for Mantine style tags, fixed for the lifetime of the document. */
+  nonce?: string;
   /** Optional SPA router adapter (pass React Router adapter in Vite; auto-wired by `@nattawut-su/theme-benthic/next`). */
   router?: BenthicRouter;
   children: ReactNode;

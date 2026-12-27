@@ -76,6 +76,14 @@ export default config;
   - Import `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, `normalizeLayoutConfig` from **`@nattawut-su/theme-benthic/server`** (RSC-safe, no `"use client"`).
   - **NEVER** add `'use client'` to Next.js Root `app/layout.tsx`. When passing function props (`configStorage`, `onConfigChange`, `onConfigReset`, `onStorageError`), wrap `<BenthicProvider>` inside a dedicated `'use client'` component (e.g. `AppProviders.tsx`).
 
+### Optional CSP
+
+- Pass the same document-scoped `nonce?: string` to BenthicColorSchemeScript and BenthicProvider (core or /next). The server generates a fresh random nonce for each HTML response. Never hardcode or persist it.
+- Use nonce-based script-src and style-src with style-src-attr 'unsafe-inline' for Mantine style attributes. Keep unsafe-eval out of production. See the README for Next.js Proxy and Vite examples.
+- Showcase uses dynamic rendering. CSP_MODE defaults to report-only in production and off in development and tests. Restart with enforce after deployment testing or report-only for rollback. Static security headers remain active in all modes. Production file selection stays local.
+- Use one internal to path starting with a single slash or an absolute HTTP(S) url without credentials. Invalid menu destinations are disabled and omitted from Spotlight. useRouting Link and navigate accept internal paths only. Blank targets receive noopener noreferrer.
+- Store only display preferences. Validate backend data, trusted domains and rich text in the application. See docs/security.md.
+
 ## 3. Mantine v10 Breaking Changes (Do Not Use v7/v8 Props)
 
 - `Grid` uses `gap` (NOT `gutter`).

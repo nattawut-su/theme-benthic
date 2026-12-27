@@ -109,7 +109,7 @@ const Layout = ({
         </AppShell.Navbar>
 
         <AppShell.Main className="benthic-main">
-          <Box style={{ flex: 1, paddingBottom: '1.5rem' }}>{children}</Box>
+          <Box className="benthic-content">{children}</Box>
           {footer ?? <AppFooter brandName={brandName} />}
         </AppShell.Main>
       </AppShell>

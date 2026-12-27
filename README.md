@@ -9,6 +9,10 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nattawut-su/them
 
 ทั้งสองแบบใช้ `Layout` จาก `@nattawut-su/theme-benthic` และโหลด `@nattawut-su/theme-benthic/styles.css` ครั้งเดียว ดู [คู่มือการติดตั้งและตัวอย่าง React Router](packages/theme/README.md)
 
+## Security
+
+See the [security guide](docs/security.md) for menu migration, storage boundaries, CSP verification, Docker deployment and rollback. The Showcase defaults to report-only CSP in production and disables server uploads outside development. Run `node --test apps/showcase/*.test.mjs` with Node 24 alongside `pnpm test`.
+
 ## Features
 
 - **Mantine v10 `AppShell` Layout**: Ready-to-use `Layout`, `AppTopbar`, `AppHorizontalMenu`, `AppSidebar`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, and `AppSpotlight` built purely with Mantine Style Props + standard CSS (consumers do not need Tailwind `@source`).
@@ -29,7 +33,7 @@ The private pnpm workspace `theme-benthic-monorepo` contains **@nattawut-su/them
 │       ├── app/
 │       │   ├── (main)/        # Main layout pages (dashboard, uikit, blocks, pages, docs)
 │       │   ├── (full-page)/   # Full-page layouts (landing, auth, not-found)
-│       │   └── api/upload/    # App Router upload endpoint
+│       │   └── api/upload/    # Development-only upload demo
 │       ├── next.config.ts
 │       ├── postcss.config.mjs
 │       └── package.json

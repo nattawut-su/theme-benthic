@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- Behavior change for menus and routing. Use a single leading slash for `to`, `Link` and `navigate`. Move absolute HTTP(S) destinations to `url`. Invalid or mixed destinations lose links and commands and are skipped by Spotlight. Blank targets now include `noopener noreferrer`.
+- Normalize runtime layout updates before applying configuration locks.
+
+### Added
+
+- Optional `nonce` on BenthicProvider (core and Next.js) for Mantine styles and overlay scroll locks. Showcase supports report-only and enforced CSP.
+
+### Changed
+
+- Moved static layout and configurator styles into the components layer of `styles.css`.
+
 ## [0.1.0] - 2026-12-27
 
 ### Added

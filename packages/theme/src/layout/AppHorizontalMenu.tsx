@@ -3,6 +3,7 @@
 import type React from 'react';
 import { Badge, Box, Divider, Menu, UnstyledButton } from '@mantine/core';
 import { ChevronDown, Home } from 'lucide-react';
+import { linkRel } from '../routing/destination';
 import { RoutingLink as Link, useRouting } from '../routing/RoutingContext';
 import { isDescendantActive, toKeyedMenuItems } from './menu-utils';
 import type { AppMenuItem, HorizontalMenuVariant } from '@/types/layout';
@@ -19,12 +20,6 @@ export interface AppHorizontalMenuProps {
   variant?: HorizontalMenuVariant;
   onNavigate?: () => void;
 }
-
-const activeDropdownItemStyle: React.CSSProperties = {
-  backgroundColor: 'var(--mantine-primary-color-light)',
-  color: 'var(--mantine-primary-color-light-color)',
-  fontWeight: 600,
-};
 
 function renderDropdownItems(
   items: AppMenuItem[],
@@ -53,7 +48,7 @@ function renderDropdownItems(
             <Menu.Sub.Item
               leftSection={child.icon}
               disabled={child.disabled}
-              style={hasActiveDescendant ? activeDropdownItemStyle : undefined}
+              className={hasActiveDescendant ? 'benthic-menu-active' : undefined}
             >
               {child.label}
             </Menu.Sub.Item>
@@ -73,10 +68,11 @@ function renderDropdownItems(
           href={child.to}
           replace={child.replaceUrl}
           target={child.target}
+          rel={linkRel(child.target)}
           leftSection={child.icon}
           rightSection={badge}
           disabled={child.disabled}
-          style={childActive ? activeDropdownItemStyle : undefined}
+          className={childActive ? 'benthic-menu-active' : undefined}
           onClick={(event) => {
             if (child.command) {
               child.command({
@@ -99,6 +95,7 @@ function renderDropdownItems(
           component="a"
           href={child.url}
           target={child.target}
+          rel={linkRel(child.target)}
           leftSection={child.icon}
           rightSection={badge}
           disabled={child.disabled}
@@ -162,6 +159,7 @@ const HorizontalLeafItem = ({
         href={item.to}
         replace={item.replaceUrl}
         target={item.target}
+        rel={linkRel(item.target)}
         className={itemClass}
         data-active={isActive ? 'true' : undefined}
         aria-current={isActive ? 'page' : undefined}
@@ -183,6 +181,7 @@ const HorizontalLeafItem = ({
       <a
         href={item.url}
         target={item.target}
+        rel={linkRel(item.target)}
         className={itemClass}
         data-active={isActive ? 'true' : undefined}
         onClick={(event) => {
@@ -256,7 +255,7 @@ const HorizontalRootItem = ({
             <ChevronDown size={14} className="benthic-hmenu-chevron" aria-hidden="true" />
           </UnstyledButton>
         </Menu.Target>
-        <Menu.Dropdown style={{ maxHeight: 'min(70vh, 480px)', overflowY: 'auto' }}>
+        <Menu.Dropdown className="benthic-menu-scroll">
           {renderDropdownItems(item.items, pathname, itemKey, onNavigate)}
         </Menu.Dropdown>
       </Menu>

@@ -1,3 +1,4 @@
+import { safeMenuItem } from '../routing/destination';
 import type { AppMenuItem } from '@/types/layout';
 
 export interface KeyedMenuItem {
@@ -24,7 +25,8 @@ export function toKeyedMenuItems(items: AppMenuItem[], scope = ''): KeyedMenuIte
   const result: KeyedMenuItem[] = [];
   let order = 0;
 
-  for (const item of items) {
+  for (const raw of items) {
+    const item = safeMenuItem(raw);
     const base = getBaseMenuKey(item);
     const seen = (counts.get(base) ?? 0) + 1;
     counts.set(base, seen);

@@ -14,7 +14,7 @@ const AppFooter = ({ brandName = 'Benthic Theme' }: AppFooterProps) => {
       gap={6}
       pt="md"
       mt="auto"
-      style={{ borderTop: '1px solid var(--mantine-color-default-border)' }}
+      className="benthic-footer"
     >
       <Text size="sm" c="dimmed">
         Powered by

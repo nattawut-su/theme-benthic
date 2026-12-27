@@ -91,6 +91,7 @@ describe('routing', () => {
     const link = screen.getByRole('link', { name: 'Inbox' });
     expect(link).toHaveAttribute('data-router', 'replace');
     expect(link).toHaveAttribute('data-active');
+    expect(screen.getByRole('link', { name: 'External' })).toHaveAttribute('rel', 'noopener noreferrer');
     expect(screen.getByRole('link', { name: 'External' })).not.toHaveAttribute('data-router');
     expect(screen.getByRole('link', { name: /BENTHIC/ })).toHaveAttribute('data-router', 'push');
     fireEvent.click(screen.getByText('/inbox closed'));

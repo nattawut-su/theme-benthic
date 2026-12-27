@@ -1,20 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import {
-  Badge,
-  Button,
-  Card,
-  FileButton,
-  FileInput,
-  Group,
-  Paper,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Badge, Button, Card, FileButton, FileInput, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { FileUp, Upload } from 'lucide-react';
+
+const localOnly = process.env.NODE_ENV !== 'development';
 
 export default function FileDemoPage() {
   const [files, setFiles] = useState<File[]>([]);
@@ -22,12 +13,13 @@ export default function FileDemoPage() {
   const [uploading, setUploading] = useState(false);
 
   const handleUpload = async (targetFiles: File[]) => {
-    if (targetFiles.length === 0) return;
+    if (localOnly || targetFiles.length === 0) return;
     setUploading(true);
     try {
       const formData = new FormData();
       targetFiles.forEach((f) => formData.append('files', f));
       const res = await fetch('/api/upload', { method: 'POST', body: formData });
+      if (!res.ok) throw new Error('Upload rejected');
       const data = await res.json();
       notifications.show({
         title: 'Upload Complete',
@@ -37,7 +29,7 @@ export default function FileDemoPage() {
     } catch {
       notifications.show({
         title: 'Upload Failed',
-        message: 'Could not reach /api/upload endpoint.',
+        message: 'Check the file limits and try again.',
         color: 'red',
       });
     } finally {
@@ -50,24 +42,21 @@ export default function FileDemoPage() {
       <div>
         <Title order={3}>File Upload</Title>
         <Text size="sm" c="dimmed">
-          Mantine FileInput and FileButton connected to Next.js App Router POST /api/upload
+          {localOnly
+            ? 'Local Preview — files stay in your browser.'
+            : 'Up to 5 files, 5 MiB each and 10 MiB per request including form data.'}
         </Text>
       </div>
 
       <Card padding="lg" radius="md">
         <Title order={5} mb="md">
-          Multi-File Upload
+          {localOnly ? 'Multi-File Preview' : 'Multi-File Upload'}
         </Title>
-        <Paper
-          p="xl"
-          radius="md"
-          withBorder
-          style={{ borderStyle: 'dashed', textAlign: 'center' }}
-        >
+        <Paper p="xl" radius="md" withBorder style={{ borderStyle: 'dashed', textAlign: 'center' }}>
           <Stack align="center" gap="sm">
             <FileUp size={32} />
             <Text size="sm" fw={500}>
-              Select one or more files to upload to `/api/upload`
+              {localOnly ? 'Choose files to view names and sizes.' : 'Select one or more files to upload.'}
             </Text>
             <Group>
               <FileButton onChange={setFiles} multiple>
@@ -77,26 +66,24 @@ export default function FileDemoPage() {
                   </Button>
                 )}
               </FileButton>
-              <Button
-                disabled={files.length === 0}
-                loading={uploading}
-                onClick={() => handleUpload(files)}
-              >
-                Upload ({files.length})
-              </Button>
+              {!localOnly && (
+                <Button disabled={files.length === 0} loading={uploading} onClick={() => handleUpload(files)}>
+                  Upload ({files.length})
+                </Button>
+              )}
             </Group>
           </Stack>
         </Paper>
 
         {files.length > 0 && (
           <Stack gap="xs" mt="md">
-            {files.map((file) => (
-              <Paper key={`${file.name}-${file.size}`} p="xs" px="sm" withBorder>
+            {files.map((file, index) => (
+              <Paper key={`${index}-${file.name}-${file.size}`} p="xs" px="sm" withBorder>
                 <Group justify="space-between">
                   <Text size="sm" fw={500}>
                     {file.name}
                   </Text>
-                  <Badge variant="light">{(file.size / 1024).toFixed(1)} KB</Badge>
+                  <Badge variant="light">{file.size.toLocaleString()} bytes</Badge>
                 </Group>
               </Paper>
             ))}
@@ -118,14 +105,17 @@ export default function FileDemoPage() {
             clearable
             style={{ flex: 1 }}
           />
-          <Button
-            disabled={!singleFile}
-            loading={uploading}
-            onClick={() => singleFile && handleUpload([singleFile])}
-          >
-            Submit File
-          </Button>
+          {!localOnly && (
+            <Button disabled={!singleFile} loading={uploading} onClick={() => singleFile && handleUpload([singleFile])}>
+              Submit File
+            </Button>
+          )}
         </Group>
+        {singleFile && (
+          <Text size="sm" mt="xs">
+            {singleFile.name} · {singleFile.size.toLocaleString()} bytes
+          </Text>
+        )}
       </Card>
     </Stack>
   );

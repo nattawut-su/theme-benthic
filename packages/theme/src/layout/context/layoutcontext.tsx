@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -499,7 +500,7 @@ const LayoutBridge = ({
 
       const prev = layoutConfigRef.current;
       const rawNext = typeof updater === 'function' ? updater(prev) : updater;
-      const next = applyLockedConfig(rawNext, initialConfig, lockedConfig);
+      const next = applyLockedConfig(normalizeLayoutConfig(rawNext, prev), initialConfig, lockedConfig);
 
       if (areLayoutConfigsEqual(prev, next)) {
         return;
@@ -772,7 +773,24 @@ export const BenthicProvider = ({
   router,
   notificationsProps,
   themeOverrides,
+  nonce,
 }: BenthicProviderProps) => {
+  // Client navigations can return a new request nonce while the document CSP stays unchanged.
+  const [documentNonce] = useState(nonce);
+  const getStyleNonce = useCallback(() => documentNonce ?? '', [documentNonce]);
+
+  // Mantine overlays use react-remove-scroll. Its style singleton reads get-nonce's
+  // global fallback before inserting its scroll lock stylesheet.
+  useInsertionEffect(() => {
+    if (!documentNonce) return;
+    const runtime = window as Window & { __webpack_nonce__?: string };
+    if (runtime.__webpack_nonce__ !== undefined) return;
+    runtime.__webpack_nonce__ = documentNonce;
+    return () => {
+      if (runtime.__webpack_nonce__ === documentNonce) delete runtime.__webpack_nonce__;
+    };
+  }, [documentNonce]);
+
   const initialConfig = useMemo<LayoutConfig>(
     () =>
       normalizeLayoutConfig(
@@ -913,6 +931,7 @@ export const BenthicProvider = ({
 
   return (
     <MantineProvider
+      getStyleNonce={documentNonce ? getStyleNonce : undefined}
       theme={theme}
       defaultColorScheme={initialConfig.colorScheme}
       forceColorScheme={forceColorScheme}

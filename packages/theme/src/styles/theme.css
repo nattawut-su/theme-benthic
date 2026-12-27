@@ -383,3 +383,84 @@
     color: var(--mantine-primary-color-light-color);
   }
 }
+
+@layer components {
+  :root[data-mantine-color-scheme='dark'] .benthic-scheme-moon,
+  :root:not([data-mantine-color-scheme='dark']) .benthic-scheme-sun {
+    display: none;
+  }
+
+  .benthic-footer { border-top: 1px solid var(--mantine-color-default-border); }
+  .benthic-content { flex: 1; padding-bottom: 1.5rem; }
+  .benthic-menu-active {
+    background-color: var(--mantine-primary-color-light);
+    color: var(--mantine-primary-color-light-color);
+    font-weight: 600;
+  }
+  .benthic-menu-heading { letter-spacing: 0.06em; }
+  .benthic-menu-scroll { max-height: min(70vh, 480px); overflow-y: auto; }
+  .benthic-grow { flex: 1; }
+  .benthic-no-shrink { flex-shrink: 0; }
+  .benthic-brand-group { min-width: 0; }
+  .benthic-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    text-decoration: none;
+    color: inherit;
+    flex-shrink: 0;
+  }
+  .benthic-brand-wide { min-width: 168px; }
+  .benthic-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--mantine-radius-default);
+    background-color: var(--benthic-topbar-hover);
+    border: 1px solid var(--benthic-topbar-hover);
+    font-weight: 700;
+    font-size: 0.875rem;
+  }
+  .benthic-brand-title { letter-spacing: -0.02em; color: inherit; }
+  .benthic-spotlight-key { margin-left: 8px; }
+  .benthic-preview {
+    display: flex;
+    flex-direction: column;
+    width: 38px;
+    height: 28px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 4px;
+    border: 1px solid var(--mantine-color-default-border);
+    background-color: var(--mantine-color-body);
+  }
+  .benthic-preview-body { position: relative; display: flex; flex: 1; gap: 2px; padding: 2px; }
+  .benthic-preview-page { flex: 1; padding: 2px; display: flex; flex-direction: column; justify-content: space-between; }
+  .benthic-preview-nav {
+    width: 10px;
+    border-radius: 2px;
+    background-color: var(--mantine-color-default-hover);
+    padding: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .benthic-scale-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--mantine-color-default-border);
+    transition: background-color 150ms ease;
+  }
+  .benthic-scale-dot[data-active='true'] { background-color: var(--mantine-primary-color-filled); }
+  .benthic-preview-line { border-radius: 1px; background-color: var(--mantine-color-dimmed); }
+  .benthic-preview-inline-line { width: 5px; height: 2px; opacity: 0.45; }
+  .benthic-preview-horizontal-line { width: 6px; height: 2px; opacity: 0.45; }
+  .benthic-preview-overlay-line { width: 80%; height: 2px; opacity: 0.4; }
+  .benthic-preview-heading-line { width: 70%; height: 2px; opacity: 0.35; }
+  .benthic-preview-block-line { width: 45%; height: 4px; opacity: 0.2; }
+  .benthic-preview-nav-line { width: 100%; height: 2px; opacity: 0.4; }
+  .benthic-preview-text-line { width: 75%; height: 2px; opacity: 0.4; }
+}

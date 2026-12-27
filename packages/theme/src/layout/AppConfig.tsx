@@ -49,22 +49,7 @@ const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) 
   }
 
   return (
-    <Box
-      component="span"
-      aria-hidden="true"
-      style={{
-        position: 'relative',
-        display: 'flex',
-        flexDirection: 'column',
-        width: 38,
-        height: 28,
-        flexShrink: 0,
-        overflow: 'hidden',
-        borderRadius: 4,
-        border: '1px solid var(--mantine-color-default-border)',
-        backgroundColor: 'var(--mantine-color-body)',
-      }}
-    >
+    <Box component="span" aria-hidden="true" className="benthic-preview">
       {/* Topbar */}
       <Box
         component="span"
@@ -93,14 +78,8 @@ const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) 
                 boxShadow: `0 3px 0 ${accent}`,
               }}
             />
-            <Box
-              component="span"
-              style={{ width: 5, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
-            />
-            <Box
-              component="span"
-              style={{ width: 5, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
-            />
+            <Box component="span" className="benthic-preview-line benthic-preview-inline-line" />
+            <Box component="span" className="benthic-preview-line benthic-preview-inline-line" />
           </>
         )}
       </Box>
@@ -121,19 +100,13 @@ const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) 
           }}
         >
           <Box component="span" style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: accent }} />
-          <Box
-            component="span"
-            style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
-          />
-          <Box
-            component="span"
-            style={{ width: 6, height: 2, borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.45 }}
-          />
+          <Box component="span" className="benthic-preview-line benthic-preview-horizontal-line" />
+          <Box component="span" className="benthic-preview-line benthic-preview-horizontal-line" />
         </Box>
       )}
 
       {/* Body area */}
-      <Box component="span" style={{ position: 'relative', display: 'flex', flex: 1, gap: 2, padding: 2 }}>
+      <Box component="span" className="benthic-preview-body">
         {(mode === 'static' || mode === 'slim' || mode === 'slim-plus') && (
           <Box
             component="span"
@@ -190,31 +163,13 @@ const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) 
             }}
           >
             <Box component="span" style={{ height: 2.5, width: '100%', borderRadius: 1, backgroundColor: accent }} />
-            <Box
-              component="span"
-              style={{ height: 2, width: '80%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.4 }}
-            />
+            <Box component="span" className="benthic-preview-line benthic-preview-overlay-line" />
           </Box>
         )}
 
-        <Box
-          component="span"
-          style={{
-            flex: 1,
-            padding: 2,
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-          }}
-        >
-          <Box
-            component="span"
-            style={{ height: 2, width: '70%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.35 }}
-          />
-          <Box
-            component="span"
-            style={{ height: 4, width: '45%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.2 }}
-          />
+        <Box component="span" className="benthic-preview-page">
+          <Box component="span" className="benthic-preview-line benthic-preview-heading-line" />
+          <Box component="span" className="benthic-preview-line benthic-preview-block-line" />
         </Box>
       </Box>
     </Box>
@@ -222,55 +177,15 @@ const MenuTypePreview = ({ mode, active }: { mode: MenuMode; active: boolean }) 
 };
 
 const LayoutPreviewLogo = ({ topbarColor, primaryColor }: { topbarColor: string; primaryColor: string }) => (
-  <Box
-    component="span"
-    aria-hidden="true"
-    style={{
-      display: 'flex',
-      flexDirection: 'column',
-      width: 38,
-      height: 28,
-      flexShrink: 0,
-      overflow: 'hidden',
-      borderRadius: 4,
-      border: '1px solid var(--mantine-color-default-border)',
-      backgroundColor: 'var(--mantine-color-body)',
-    }}
-  >
+  <Box component="span" aria-hidden="true" className="benthic-preview">
     <Box component="span" style={{ height: 7, width: '100%', backgroundColor: topbarColor }} />
-    <Box component="span" style={{ display: 'flex', flex: 1, gap: 2, padding: 2 }}>
-      <Box
-        component="span"
-        style={{
-          width: 10,
-          borderRadius: 2,
-          backgroundColor: 'var(--mantine-color-default-hover)',
-          padding: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 2,
-        }}
-      >
+    <Box component="span" className="benthic-preview-body">
+      <Box component="span" className="benthic-preview-nav">
         <Box component="span" style={{ height: 3, width: '100%', borderRadius: 1, backgroundColor: primaryColor }} />
-        <Box
-          component="span"
-          style={{ height: 2, width: '100%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.4 }}
-        />
+        <Box component="span" className="benthic-preview-line benthic-preview-nav-line" />
       </Box>
-      <Box
-        component="span"
-        style={{
-          flex: 1,
-          padding: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-        }}
-      >
-        <Box
-          component="span"
-          style={{ height: 2, width: '75%', borderRadius: 1, backgroundColor: 'var(--mantine-color-dimmed)', opacity: 0.4 }}
-        />
+      <Box component="span" className="benthic-preview-page">
+        <Box component="span" className="benthic-preview-line benthic-preview-text-line" />
         <Box
           component="span"
           style={{ height: 5, width: 10, alignSelf: 'flex-end', borderRadius: 1, backgroundColor: primaryColor }}
@@ -389,20 +304,12 @@ const AppConfig = ({ simple = false }: AppConfigProps) => {
               >
                 <Minus size={15} />
               </ActionIcon>
-              <Group gap={8} justify="center" style={{ flex: 1 }}>
+              <Group gap={8} justify="center" className="benthic-grow">
                 {SCALES.map((item) => (
                   <Box
                     key={item}
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: '999px',
-                      backgroundColor:
-                        item === layoutConfig.scale
-                          ? 'var(--mantine-primary-color-filled)'
-                          : 'var(--mantine-color-default-border)',
-                      transition: 'background-color 150ms ease',
-                    }}
+                    className="benthic-scale-dot"
+                    data-active={item === layoutConfig.scale}
                   />
                 ))}
               </Group>

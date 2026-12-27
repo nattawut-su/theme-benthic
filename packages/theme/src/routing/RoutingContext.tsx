@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from 'react';
+import { linkRel, validDestination, warnRejectedDestination } from './destination';
 import type { BenthicLinkProps, BenthicRouter } from './types';
 
 const navigate: BenthicRouter['navigate'] = (to, options) => {
@@ -34,7 +35,25 @@ function BrowserLink({ href, replace, onClick, ...props }: Readonly<BenthicLinkP
   );
 }
 
-const RoutingContext = createContext<BenthicRouter>({ pathname: '/', navigate, Link: BrowserLink });
+function protectLink(Link: BenthicRouter['Link']) {
+  return function CheckedLink({ href, replace, ...props }: BenthicLinkProps) {
+    if (!validDestination(href, 'to')) {
+      warnRejectedDestination();
+      return <a {...props} aria-disabled="true" tabIndex={-1} onClick={undefined} />;
+    }
+    return <Link {...props} href={href} replace={replace} rel={linkRel(props.target, props.rel)} />;
+  };
+}
+
+function protectNavigation(navigate: BenthicRouter['navigate']): BenthicRouter['navigate'] {
+  return (to, options) => {
+    if (!validDestination(to, 'to')) return warnRejectedDestination();
+    navigate(to, options);
+  };
+}
+
+const browserRouter = { pathname: '/', navigate: protectNavigation(navigate), Link: protectLink(BrowserLink) };
+const RoutingContext = createContext<BenthicRouter>(browserRouter);
 
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange);
@@ -47,16 +66,25 @@ function BrowserRoutingProvider({ children }: Readonly<{ children: ReactNode }>)
     () => window.location.pathname,
     () => '/'
   );
-  const router = useMemo(() => ({ pathname, navigate, Link: BrowserLink }), [pathname]);
+  const router = useMemo(() => ({ ...browserRouter, pathname }), [pathname]);
   return <RoutingContext.Provider value={router}>{children}</RoutingContext.Provider>;
 }
 
-export function RoutingProvider({
-  router,
-  children,
-}: Readonly<{ router?: BenthicRouter; children: ReactNode }>) {
-  if (!router) return <BrowserRoutingProvider>{children}</BrowserRoutingProvider>;
-  return <RoutingContext.Provider value={router}>{children}</RoutingContext.Provider>;
+export function RoutingProvider({ router, children }: Readonly<{ router?: BenthicRouter; children: ReactNode }>) {
+  const adapterLink = router?.Link;
+  const Link = useMemo(() => adapterLink && protectLink(adapterLink), [adapterLink]);
+  const checked = useMemo(
+    () =>
+      router &&
+      Link && {
+        pathname: router.pathname,
+        navigate: protectNavigation(router.navigate),
+        Link,
+      },
+    [router, Link]
+  );
+  if (!checked) return <BrowserRoutingProvider>{children}</BrowserRoutingProvider>;
+  return <RoutingContext.Provider value={checked}>{children}</RoutingContext.Provider>;
 }
 
 export function useRouting() {

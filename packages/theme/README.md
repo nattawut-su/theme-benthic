@@ -192,6 +192,74 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
+## Security and navigation
+
+Use `to: '/settings#profile'` for internal navigation and `url: 'https://example.org'` for external links. Replace relative paths with root-relative paths and give scheme-relative URLs an explicit protocol. HTTP intranet URLs are supported. Do not combine both properties or embed credentials. Invalid entries are disabled without links or commands and excluded from Spotlight. Blank targets receive `noopener noreferrer`. Both `useRouting().Link` and `navigate` require internal paths, including with custom adapters.
+
+Validate backend data and trusted domains in your application. Render plain text or sanitize rich HTML before use. Theme storage is for display preferences only. Use `configStorage={null}` to disable it and `configLocked` for fixed preferences. See the [security guide](../../docs/security.md) for deployment and rollback.
+
+## Content Security Policy (optional)
+
+Generate a fresh, unpredictable nonce for each HTML response on the server. Use the same value in the response policy, initial color scheme script and provider. The provider keeps the first value across client navigation. For overlay scroll locks it supplies the browser's `__webpack_nonce__` fallback if unset. If your bundler sets a nonce, use the same document value.
+
+### Next.js App Router
+
+The Showcase includes a complete [Proxy](../../apps/showcase/proxy.ts), [policy builder](../../apps/showcase/csp.ts) and [server layout](../../apps/showcase/app/layout.tsx). Production defaults to `report-only`, development and tests to `off`. Explicit `CSP_MODE` takes precedence. Restart the same dynamic build with `enforce` after testing or `report-only` to roll back. Never cache or replay HTML with a nonce.
+
+```powershell
+$env:CSP_MODE = 'report-only'
+pnpm build
+pnpm start
+# After checking the browser console, stop the server and restart the dynamic build
+$env:CSP_MODE = 'enforce'
+pnpm start
+```
+
+The [Next.js Proxy](https://nextjs.org/docs/app/guides/content-security-policy) overwrites incoming `x-nonce` and request `Content-Security-Policy` so framework scripts get the nonce. On the response, send only `Content-Security-Policy-Report-Only` for observation or `Content-Security-Policy` for enforcement. The production policy uses this template with the generated nonce substituted.
+
+```text
+default-src 'self'; script-src 'self' 'nonce-{nonce}' 'strict-dynamic'; script-src-attr 'none'; style-src 'self' 'nonce-{nonce}'; style-src-elem 'self' 'nonce-{nonce}'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+```
+
+In the async server layout from Quick Start, import `headers` from `next/headers` and use the following when CSP is enabled.
+
+```tsx
+const nonce = (await headers()).get('x-nonce');
+if (!nonce) throw new Error('Missing CSP nonce');
+return (
+  <html lang="en" {...mantineHtmlProps}>
+    <head>
+      <BenthicColorSchemeScript nonce={nonce} defaultColorScheme="light" />
+    </head>
+    <body>
+      <BenthicProvider nonce={nonce}>{children}</BenthicProvider>
+    </body>
+  </html>
+);
+```
+
+### React + Vite
+
+Set [Vite html.cspNonce](https://vite.dev/guide/features.html#content-security-policy-csp) to a placeholder in the build configuration, e.g. `html: { cspNonce: 'BENTHIC_NONCE_PLACEHOLDER' }`. In your server or edge handler, substitute the fresh nonce in the trusted built HTML template before adding any user content. Set the matching response header. Vite supplies the nonce on a meta element and on generated tags. For client-rendered apps, read the DOM property in the entry module.
+
+```tsx
+import { BenthicProvider } from '@nattawut-su/theme-benthic';
+
+const nonce = document.querySelector<HTMLMetaElement>('meta[property="csp-nonce"]')?.nonce;
+if (!nonce) throw new Error('Missing CSP nonce');
+createRoot(document.getElementById('root')!).render(
+  <BenthicProvider nonce={nonce}><App /></BenthicProvider>
+);
+```
+
+For SSR, also pass the value to `BenthicColorSchemeScript` in the document head. Static-only hosting cannot rotate a nonce per request. Use a response-transforming server or edge layer for this setup.
+
+### Verification and limits
+
+Check DevTools for violations during reload, navigation, theme changes and opening overlays. Check the response header against `element.nonce` on scripts and styles. Investigate the specific blocked resource before allowing another origin. Showcase uses local console diagnostics without a reporting endpoint. Development adds WebSocket support and script evaluation for HMR. Test enforcement with a production build.
+
+Mantine emits HTML style attributes during SSR. The exception for [style-src-attr](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/style-src-attr) allows these attributes for the whole document. It does not authorize arbitrary inline style tags. Applications that forbid all inline attributes require additional changes.
+
 ## Backend Persistence & Manual Save Mode
 
 By default, `BenthicProvider` persists `LayoutConfig` to `window.localStorage` under `benthic-layout-config` (`configSaveMode="auto"`). To persist user preferences to a backend API (e.g. Java Spring Boot / Quarkus REST API) or disable browser storage, pass `configStorage`, `configSaveMode`, and lifecycle callbacks:
@@ -367,6 +435,7 @@ Available on `@nattawut-su/theme-benthic` (and `@nattawut-su/theme-benthic/next`
 | `onStorageError` | `(error: unknown, op: 'load' \| 'save' \| 'remove') => void` | — | Error hook for failed `configStorage` operations |
 | `router` | `BenthicRouter` | Browser links | SPA router adapter (`{ pathname, navigate, Link }`) for Vite/SPA apps |
 | `notificationsProps` | `NotificationsProps` | `{ position: 'top-right' }` | Forwarded to Mantine `<Notifications />` |
+| `nonce` | `string` | — | Document nonce for Mantine style tags and scroll locks |
 | `themeOverrides` | `MantineThemeOverride` | — | Merged into `createBenthicTheme()` |
 
 ### `<Layout />` Props

@@ -1,6 +1,7 @@
 'use client';
 
 import { useContext, useMemo } from 'react';
+import { safeMenuItem } from '../routing/destination';
 import { useRouting } from '../routing/RoutingContext';
 import {
   Spotlight,
@@ -25,7 +26,8 @@ function flattenMenuItems(
 ): SpotlightActionData[] {
   const result: SpotlightActionData[] = [];
 
-  for (const item of items) {
+  for (const raw of items) {
+    const item = safeMenuItem(raw);
     if (item.visible === false || item.disabled) continue;
 
     if (item.to) {
@@ -55,7 +57,8 @@ function buildMenuSpotlightGroups(
   const groups: SpotlightActionGroupData[] = [];
   const flatActions: SpotlightActionData[] = [];
 
-  for (const rootItem of menuModel) {
+  for (const raw of menuModel) {
+    const rootItem = safeMenuItem(raw);
     if (rootItem.visible === false || rootItem.seperator) continue;
 
     if (rootItem.items && rootItem.items.length > 0) {
