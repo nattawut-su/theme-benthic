@@ -117,6 +117,35 @@ describe('BenthicProvider', () => {
     });
   });
 
+  it('does not overwrite pre-hydration attributes back to defaults before localStorage loads', async () => {
+    window.localStorage.setItem(
+      'benthic-layout-config',
+      JSON.stringify({ theme: 'indigo', topbarStyle: 'surface' })
+    );
+    document.documentElement.setAttribute('data-theme-preset', 'indigo');
+    document.documentElement.setAttribute('data-topbar-style', 'surface');
+
+    const setAttrSpy = vi.spyOn(document.documentElement, 'setAttribute');
+
+    render(
+      <BenthicProvider>
+        <TestConsumer />
+      </BenthicProvider>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('preset')).toHaveTextContent('indigo');
+      expect(screen.getByTestId('topbar')).toHaveTextContent('surface');
+    });
+
+    expect(setAttrSpy).not.toHaveBeenCalledWith('data-theme-preset', 'benthic');
+    expect(setAttrSpy).not.toHaveBeenCalledWith('data-topbar-style', 'brand');
+    expect(document.documentElement.getAttribute('data-theme-preset')).toBe('indigo');
+    expect(document.documentElement.getAttribute('data-topbar-style')).toBe('surface');
+
+    setAttrSpy.mockRestore();
+  });
+
   it('persists layoutConfig updates to localStorage and supports reset', async () => {
     const storageKey = 'test-benthic-config';
     render(

@@ -464,3 +464,135 @@
   .benthic-preview-nav-line { width: 100%; height: 2px; opacity: 0.4; }
   .benthic-preview-text-line { width: 75%; height: 2px; opacity: 0.4; }
 }
+
+/*
+ * Unlayered primary-color synchronization for pre-hydration zero-flash rendering.
+ * Mantine emits <style data-mantine-styles="true"> unlayered on `:root`, so these
+ * `:root[data-theme-preset='...']` rules must also remain unlayered (higher specificity)
+ * to apply the saved/locked preset's `--mantine-primary-color-*` before hydration.
+ */
+:root[data-theme-preset='benthic'] {
+  --mantine-primary-color-filled: var(--mantine-color-benthic-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-benthic-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-benthic-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-benthic-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-benthic-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-benthic-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-benthic-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-benthic-text);
+  --mantine-primary-color-0: var(--mantine-color-benthic-0);
+  --mantine-primary-color-1: var(--mantine-color-benthic-1);
+  --mantine-primary-color-2: var(--mantine-color-benthic-2);
+  --mantine-primary-color-3: var(--mantine-color-benthic-3);
+  --mantine-primary-color-4: var(--mantine-color-benthic-4);
+  --mantine-primary-color-5: var(--mantine-color-benthic-5);
+  --mantine-primary-color-6: var(--mantine-color-benthic-6);
+  --mantine-primary-color-7: var(--mantine-color-benthic-7);
+  --mantine-primary-color-8: var(--mantine-color-benthic-8);
+  --mantine-primary-color-9: var(--mantine-color-benthic-9);
+}
+
+:root[data-theme-preset='teal'] {
+  --mantine-primary-color-filled: var(--mantine-color-teal-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-teal-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-teal-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-teal-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-teal-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-teal-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-teal-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-teal-text);
+  --mantine-primary-color-0: var(--mantine-color-teal-0);
+  --mantine-primary-color-1: var(--mantine-color-teal-1);
+  --mantine-primary-color-2: var(--mantine-color-teal-2);
+  --mantine-primary-color-3: var(--mantine-color-teal-3);
+  --mantine-primary-color-4: var(--mantine-color-teal-4);
+  --mantine-primary-color-5: var(--mantine-color-teal-5);
+  --mantine-primary-color-6: var(--mantine-color-teal-6);
+  --mantine-primary-color-7: var(--mantine-color-teal-7);
+  --mantine-primary-color-8: var(--mantine-color-teal-8);
+  --mantine-primary-color-9: var(--mantine-color-teal-9);
+}
+
+:root[data-theme-preset='indigo'] {
+  --mantine-primary-color-filled: var(--mantine-color-indigo-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-indigo-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-indigo-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-indigo-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-indigo-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-indigo-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-indigo-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-indigo-text);
+  --mantine-primary-color-0: var(--mantine-color-indigo-0);
+  --mantine-primary-color-1: var(--mantine-color-indigo-1);
+  --mantine-primary-color-2: var(--mantine-color-indigo-2);
+  --mantine-primary-color-3: var(--mantine-color-indigo-3);
+  --mantine-primary-color-4: var(--mantine-color-indigo-4);
+  --mantine-primary-color-5: var(--mantine-color-indigo-5);
+  --mantine-primary-color-6: var(--mantine-color-indigo-6);
+  --mantine-primary-color-7: var(--mantine-color-indigo-7);
+  --mantine-primary-color-8: var(--mantine-color-indigo-8);
+  --mantine-primary-color-9: var(--mantine-color-indigo-9);
+}
+
+:root[data-theme-preset='green'] {
+  --mantine-primary-color-filled: var(--mantine-color-green-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-green-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-green-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-green-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-green-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-green-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-green-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-green-text);
+  --mantine-primary-color-0: var(--mantine-color-green-0);
+  --mantine-primary-color-1: var(--mantine-color-green-1);
+  --mantine-primary-color-2: var(--mantine-color-green-2);
+  --mantine-primary-color-3: var(--mantine-color-green-3);
+  --mantine-primary-color-4: var(--mantine-color-green-4);
+  --mantine-primary-color-5: var(--mantine-color-green-5);
+  --mantine-primary-color-6: var(--mantine-color-green-6);
+  --mantine-primary-color-7: var(--mantine-color-green-7);
+  --mantine-primary-color-8: var(--mantine-color-green-8);
+  --mantine-primary-color-9: var(--mantine-color-green-9);
+}
+
+:root[data-theme-preset='orange'] {
+  --mantine-primary-color-filled: var(--mantine-color-orange-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-orange-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-orange-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-orange-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-orange-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-orange-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-orange-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-orange-text);
+  --mantine-primary-color-0: var(--mantine-color-orange-0);
+  --mantine-primary-color-1: var(--mantine-color-orange-1);
+  --mantine-primary-color-2: var(--mantine-color-orange-2);
+  --mantine-primary-color-3: var(--mantine-color-orange-3);
+  --mantine-primary-color-4: var(--mantine-color-orange-4);
+  --mantine-primary-color-5: var(--mantine-color-orange-5);
+  --mantine-primary-color-6: var(--mantine-color-orange-6);
+  --mantine-primary-color-7: var(--mantine-color-orange-7);
+  --mantine-primary-color-8: var(--mantine-color-orange-8);
+  --mantine-primary-color-9: var(--mantine-color-orange-9);
+}
+
+:root[data-theme-preset='pink'] {
+  --mantine-primary-color-filled: var(--mantine-color-pink-filled);
+  --mantine-primary-color-filled-hover: var(--mantine-color-pink-filled-hover);
+  --mantine-primary-color-light: var(--mantine-color-pink-light);
+  --mantine-primary-color-light-hover: var(--mantine-color-pink-light-hover);
+  --mantine-primary-color-light-color: var(--mantine-color-pink-light-color);
+  --mantine-primary-color-subtle-hover: var(--mantine-color-pink-subtle-hover);
+  --mantine-primary-color-subtle-color: var(--mantine-color-pink-subtle-color);
+  --mantine-primary-color-text: var(--mantine-color-pink-text);
+  --mantine-primary-color-0: var(--mantine-color-pink-0);
+  --mantine-primary-color-1: var(--mantine-color-pink-1);
+  --mantine-primary-color-2: var(--mantine-color-pink-2);
+  --mantine-primary-color-3: var(--mantine-color-pink-3);
+  --mantine-primary-color-4: var(--mantine-color-pink-4);
+  --mantine-primary-color-5: var(--mantine-color-pink-5);
+  --mantine-primary-color-6: var(--mantine-color-pink-6);
+  --mantine-primary-color-7: var(--mantine-color-pink-7);
+  --mantine-primary-color-8: var(--mantine-color-pink-8);
+  --mantine-primary-color-9: var(--mantine-color-pink-9);
+}

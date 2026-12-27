@@ -14,9 +14,20 @@ function fixture(nonce?: string) {
 }
 
 describe('CSP', () => {
-  it('passes a supplied nonce to the initial color scheme script', () => {
+  it('passes a supplied nonce to all initial pre-hydration scripts', () => {
     const html = renderToStaticMarkup(<BenthicColorSchemeScript nonce="document" />);
-    expect(html).toContain('nonce="document"');
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    const scripts = container.querySelectorAll('script');
+    expect(scripts).toHaveLength(2);
+    for (const script of scripts) {
+      expect(script.getAttribute('nonce')).toBe('document');
+    }
+
+    const htmlNoNonce = renderToStaticMarkup(<BenthicColorSchemeScript />);
+    const containerNoNonce = document.createElement('div');
+    containerNoNonce.innerHTML = htmlNoNonce;
+    expect(containerNoNonce.querySelector('script[nonce]')).toBeNull();
   });
 
   it('keeps the original document nonce when navigation supplies a new one', () => {

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
+### Fixed
+
+- Prevented SSR theme/topbar FOUC in Next.js App Router by adding `getBenthicHtmlProps(config?)` and extending `BenthicColorSchemeScript` in `@nattawut-su/theme-benthic/server` with `defaultTheme`, `defaultTopbarStyle`, `storageKey`, and `lockedConfig` to set `data-theme-preset` and `data-topbar-style` before first paint.
+- When unlocked (or partially locked), the pre-hydration inline script safely reads and validates `theme` and `topbarStyle` from `localStorage`, skips `localStorage` when fully locked, derives `forceColorScheme` when `lockedConfig.colorScheme` is `true`, escapes serialized script values, and applies the supplied CSP `nonce` to all rendered `<script>` tags.
+- Prevented `BenthicProvider` (`LayoutBridge`) from overwriting pre-hydration `data-theme-preset` / `data-topbar-style` attributes back to defaults before initial `configStorage.load()` completes.
+- Added unlayered `:root[data-theme-preset='...']` `--mantine-primary-color-*` rules to `styles.css` so primary accent tokens match the pre-hydration preset before Mantine regenerates its runtime stylesheet.
+- Re-exported `DEFAULT_STORAGE_KEY` from `@nattawut-su/theme-benthic/server`.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

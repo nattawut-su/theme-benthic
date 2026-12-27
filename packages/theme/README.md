@@ -45,7 +45,7 @@ Import Mantine UI components, hooks, notifications, modals, spotlight, charts, a
 | --- | --- |
 | `@nattawut-su/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppHorizontalMenu`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, Theme Presets, Routing helpers, and `cn` |
 | `@nattawut-su/theme-benthic/next` | Next.js App Router version of `BenthicProvider` |
-| `@nattawut-su/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, and `normalizeLayoutConfig` (no `"use client"`) |
+| `@nattawut-su/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `getBenthicHtmlProps`, `BENTHIC_COLOR_SCHEME_KEY`, `DEFAULT_STORAGE_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, and `normalizeLayoutConfig` (no `"use client"`) |
 | `@nattawut-su/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` (`core`, `notifications`, `spotlight`) + Benthic tokens (works with or without Tailwind) |
 | `@nattawut-su/theme-benthic/tailwind.css` | Opt-in Tailwind CSS v4 `@theme inline` + `@custom-variant dark` bridge |
 
@@ -143,7 +143,7 @@ export default nextConfig;
 ```tsx
 import type { Metadata } from 'next';
 import React from 'react';
-import { BenthicColorSchemeScript, mantineHtmlProps } from '@nattawut-su/theme-benthic/server';
+import { BenthicColorSchemeScript, getBenthicHtmlProps } from '@nattawut-su/theme-benthic/server';
 import { BenthicProvider } from '@nattawut-su/theme-benthic/next';
 import './globals.css';
 
@@ -153,7 +153,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="en" {...getBenthicHtmlProps()}>
       <head>
         <BenthicColorSchemeScript defaultColorScheme="light" />
       </head>
@@ -334,7 +334,9 @@ export function AppProviders({
 }
 ```
 
-For Next.js SSR (preventing initial layout shift), load user settings in your Server Component `app/layout.tsx`, sanitize with `normalizeLayoutConfig` from `@nattawut-su/theme-benthic/server`, and pass them as `defaultConfig` (optionally with `configStorage={null}` + `onConfigChange`/`onConfigReset` when server-driven).
+For Next.js SSR (preventing **both** color and `menuMode` layout shift), load user settings from a server-readable source (Cookie or Backend API) in your Server Component `app/layout.tsx`, sanitize with `normalizeLayoutConfig` from `@nattawut-su/theme-benthic/server`, and pass the same `initialConfig` to `getBenthicHtmlProps(initialConfig)`, `BenthicColorSchemeScript`, and `<BenthicProvider defaultConfig={initialConfig}>`.
+
+> **Note on `localStorage` & `menuMode`:** `BenthicColorSchemeScript` + `styles.css` prevent color/topbar flashes (`--benthic-topbar-*` and `--mantine-primary-color-*`) before hydration even when using `localStorage`. However, the server cannot read `window.localStorage` during SSR, so switching `menuMode` (e.g. `static` → `slim` / `horizontal`) without Cookie or Backend SSR loading will still swap DOM structure after hydration.
 
 ## Single-Theme & Locked Configuration (`configLocked`)
 
@@ -344,21 +346,30 @@ Use `configLocked` on `BenthicProvider` when your app must enforce a single corp
 - **Partial lock (`configLocked={{ theme: true, topbarStyle: true }}`)**: pins only the locked fields to `defaultConfig` and hides their controls in `AppConfig` / `AppTopbar` / `AppSpotlight`, while unlocked fields remain customizable and persistable.
 
 ```tsx
-// Next.js Root app/layout.tsx (Single fixed light theme)
-import { BenthicColorSchemeScript, mantineHtmlProps } from '@nattawut-su/theme-benthic/server';
+// Next.js Root app/layout.tsx (Single fixed light theme without FOUC)
+import { BenthicColorSchemeScript, getBenthicHtmlProps } from '@nattawut-su/theme-benthic/server';
 import { BenthicProvider } from '@nattawut-su/theme-benthic/next';
+
+const FIXED_CONFIG = {
+  theme: 'indigo',
+  colorScheme: 'light',
+  menuMode: 'static',
+  topbarStyle: 'surface',
+} as const;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="en" {...getBenthicHtmlProps(FIXED_CONFIG)}>
       <head>
-        <BenthicColorSchemeScript forceColorScheme="light" />
+        <BenthicColorSchemeScript
+          defaultColorScheme={FIXED_CONFIG.colorScheme}
+          defaultTheme={FIXED_CONFIG.theme}
+          defaultTopbarStyle={FIXED_CONFIG.topbarStyle}
+          lockedConfig
+        />
       </head>
       <body>
-        <BenthicProvider
-          defaultConfig={{ theme: 'indigo', colorScheme: 'light', menuMode: 'static', topbarStyle: 'brand' }}
-          configLocked
-        >
+        <BenthicProvider defaultConfig={FIXED_CONFIG} configLocked>
           {children}
         </BenthicProvider>
       </body>

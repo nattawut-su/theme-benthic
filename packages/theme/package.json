@@ -1,6 +1,6 @@
 {
   "name": "@nattawut-su/theme-benthic",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Benthic React theme and AppShell for Mantine v10 peer dependencies with an optional Next.js App Router adapter",
   "license": "UNLICENSED",
   "repository": {

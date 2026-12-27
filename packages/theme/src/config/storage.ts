@@ -35,16 +35,22 @@ const VALID_MENU_MODES: ReadonlySet<MenuMode> = new Set([
 
 const VALID_COLOR_SCHEMES: ReadonlySet<ColorScheme> = new Set(['light', 'dark', 'auto']);
 
-const VALID_THEME_PRESETS: ReadonlySet<ThemePreset> = new Set([
+/** Supported Benthic OKLCH color preset identifiers. */
+export const THEME_PRESET_VALUES: readonly ThemePreset[] = [
   'benthic',
   'teal',
   'indigo',
   'green',
   'orange',
   'pink',
-]);
+];
 
-const VALID_TOPBAR_STYLES: ReadonlySet<TopbarStyle> = new Set(['brand', 'surface']);
+/** Supported Benthic topbar visual style identifiers. */
+export const TOPBAR_STYLE_VALUES: readonly TopbarStyle[] = ['brand', 'surface'];
+
+const VALID_THEME_PRESETS: ReadonlySet<ThemePreset> = new Set(THEME_PRESET_VALUES);
+
+const VALID_TOPBAR_STYLES: ReadonlySet<TopbarStyle> = new Set(TOPBAR_STYLE_VALUES);
 
 const VALID_RADII: ReadonlySet<BenthicRadius> = new Set(['xs', 'sm', 'md', 'lg', 'xl']);
 

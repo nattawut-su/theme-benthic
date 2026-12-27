@@ -73,7 +73,7 @@ export default config;
 - **Layout Shell, Provider & Theme helpers come from `@nattawut-su/theme-benthic`**: `Layout`, `AppTopbar`, `AppSidebar`, `AppHorizontalMenu`, `AppMenu`, `AppMenuitem`, `AppFooter`, `AppConfig`, `AppSpotlight`, `BenthicProvider` (Vite/SPA), `useLayout`, `useRouting`, `createBenthicTheme`, `BENTHIC_COLOR_TUPLE`, `BENTHIC_THEME_PRESETS`, `DEFAULT_LAYOUT_CONFIG`, `DEFAULT_STORAGE_KEY`, `normalizeLayoutConfig`, `areLayoutConfigsEqual`, `resolveLockedConfig`, `isFullyLockedConfig`, `applyLockedConfig`, `createLocalStorageConfigStorage`, `cn`.
 - **Next.js App Router entrypoints**:
   - Import `BenthicProvider` from **`@nattawut-su/theme-benthic/next`** (auto-wires `next/navigation` + `next/link`).
-  - Import `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, `normalizeLayoutConfig` from **`@nattawut-su/theme-benthic/server`** (RSC-safe, no `"use client"`).
+  - Import `BenthicColorSchemeScript`, `getBenthicHtmlProps`, `BENTHIC_COLOR_SCHEME_KEY`, `DEFAULT_STORAGE_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, `normalizeLayoutConfig` from **`@nattawut-su/theme-benthic/server`** (RSC-safe, no `"use client"`).
   - **NEVER** add `'use client'` to Next.js Root `app/layout.tsx`. When passing function props (`configStorage`, `onConfigChange`, `onConfigReset`, `onStorageError`), wrap `<BenthicProvider>` inside a dedicated `'use client'` component (e.g. `AppProviders.tsx`).
 
 ### Optional CSP
@@ -182,7 +182,7 @@ type LayoutConfig = {
 ### A. Next.js SSR-Loaded Config + Client Backend Sync (No Initial Layout Shift)
 ```tsx
 // app/layout.tsx (Server Component — NO 'use client')
-import { BenthicColorSchemeScript, mantineHtmlProps, normalizeLayoutConfig } from '@nattawut-su/theme-benthic/server';
+import { BenthicColorSchemeScript, getBenthicHtmlProps, normalizeLayoutConfig } from '@nattawut-su/theme-benthic/server';
 import { AppProviders } from './app-providers';
 import './globals.css';
 
@@ -191,9 +191,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const initialConfig = normalizeLayoutConfig(serverRawConfig);
 
   return (
-    <html lang="en" {...mantineHtmlProps}>
+    <html lang="en" {...getBenthicHtmlProps(initialConfig)}>
       <head>
-        <BenthicColorSchemeScript defaultColorScheme={initialConfig.colorScheme} />
+        <BenthicColorSchemeScript
+          defaultColorScheme={initialConfig.colorScheme}
+          defaultTheme={initialConfig.theme}
+          defaultTopbarStyle={initialConfig.topbarStyle}
+        />
       </head>
       <body>
         <AppProviders initialConfig={initialConfig}>{children}</AppProviders>
@@ -262,23 +266,42 @@ export function AppProviders({
 - `configSaveMode="auto"` (default) uses a serial coalescing queue for async `save()` to prevent out-of-order `PUT` races.
 - Changing `storageKey` (e.g. after login) or calling `useLayout().reloadLayoutConfig()` re-fetches from `configStorage.load()`. Passing an inline `configStorage` object does NOT trigger repeated `load()` calls on re-render.
 - If `remove` is omitted on `configStorage`, `resetLayoutConfig()` falls back to `save(defaultConfig)`.
+- `BenthicColorSchemeScript` + `styles.css` prevent color/topbar flashes (`--benthic-topbar-*` and `--mantine-primary-color-*`) before hydration even with `localStorage`. For **zero `menuMode` layout shift** in Next.js SSR, load config from a server-readable source (Cookie or Backend API) in `app/layout.tsx` and pass the same normalized `initialConfig` to `getBenthicHtmlProps(initialConfig)`, `BenthicColorSchemeScript`, and `<BenthicProvider defaultConfig={initialConfig}>`.
 - Pass `configStorage={null}` to disable all `localStorage` reads/writes completely (in-memory only, pair with `defaultConfig` + `onConfigChange` / `onConfigReset` when server-driven).
 
 ### B. Single Fixed Theme (Fully Locked) or Partial Brand Lock
 ```tsx
-// Full lock — no configurator, no color-scheme toggle, no Spotlight theme actions, no localStorage/storage calls
-<BenthicColorSchemeScript forceColorScheme="light" />
-<BenthicProvider
-  defaultConfig={{ theme: 'indigo', colorScheme: 'light', menuMode: 'static', topbarStyle: 'brand' }}
-  configLocked
->
-  {children}
-</BenthicProvider>
+// Full lock — no FOUC, no configurator, no color-scheme toggle, no Spotlight theme actions, no localStorage/storage calls
+<html lang="en" {...getBenthicHtmlProps({ theme: 'indigo', colorScheme: 'light', topbarStyle: 'surface' })}>
+  <head>
+    <BenthicColorSchemeScript
+      defaultColorScheme="light"
+      defaultTheme="indigo"
+      defaultTopbarStyle="surface"
+      lockedConfig
+    />
+  </head>
+  <body>
+    <BenthicProvider
+      defaultConfig={{ theme: 'indigo', colorScheme: 'light', menuMode: 'static', topbarStyle: 'surface' }}
+      configLocked
+    >
+      {children}
+    </BenthicProvider>
+  </body>
+</html>
 
-// Partial lock — pin corporate preset & topbar style while letting users change Dark Mode / Scale / Menu Type
+// Partial lock — pin corporate preset while letting users change topbarStyle / Dark Mode / Scale / Menu Type
+<BenthicColorSchemeScript
+  defaultColorScheme="light"
+  defaultTheme="indigo"
+  defaultTopbarStyle="brand"
+  storageKey="benthic-layout-config"
+  lockedConfig={{ theme: true }}
+/>
 <BenthicProvider
-  defaultConfig={{ theme: 'benthic', topbarStyle: 'brand' }}
-  configLocked={{ theme: true, topbarStyle: true }}
+  defaultConfig={{ theme: 'indigo', topbarStyle: 'brand' }}
+  configLocked={{ theme: true }}
 >
   {children}
 </BenthicProvider>

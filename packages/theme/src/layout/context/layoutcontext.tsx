@@ -180,6 +180,14 @@ const LayoutBridge = ({
   const activeSavePromiseRef = useRef<Promise<void> | null>(null);
   const pendingSaveRef = useRef<PendingSaveBatch | null>(null);
   const isResettingRef = useRef(false);
+  const hasHydratedAttributesRef = useRef(isConfigFullyLocked || storageKind === 'none');
+
+  const syncDocumentAttributes = useCallback((config: LayoutConfig) => {
+    if (typeof document === 'undefined') return;
+    const root = document.documentElement;
+    root.setAttribute('data-theme-preset', config.theme);
+    root.setAttribute('data-topbar-style', config.topbarStyle);
+  }, []);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -255,20 +263,22 @@ const LayoutBridge = ({
     }
   }, [mantineColorScheme, lockedConfig.colorScheme, configSaveMode, storageKind, setRawLayoutConfig]);
 
-  // Synchronize DOM attributes for preset & topbar style
+  // Synchronize DOM attributes for preset & topbar style after initial storage hydration
+  // so pre-hydration script attributes are not overwritten back to defaults before runLoad() completes.
   useEffect(() => {
-    const root = document.documentElement;
-    root.setAttribute('data-theme-preset', layoutConfig.theme);
-    root.setAttribute('data-topbar-style', layoutConfig.topbarStyle);
-  }, [layoutConfig.theme, layoutConfig.topbarStyle]);
+    if (!hasHydratedAttributesRef.current) return;
+    syncDocumentAttributes(layoutConfig);
+  }, [layoutConfig, syncDocumentAttributes]);
 
   const runLoad = useCallback(
     (isExplicitReload: boolean): Promise<LayoutConfig> => {
       if (isConfigFullyLocked) {
+        hasHydratedAttributesRef.current = true;
         layoutConfigRef.current = initialConfig;
         savedConfigRef.current = initialConfig;
         setRawLayoutConfig(initialConfig);
         setSavedConfig(initialConfig);
+        syncDocumentAttributes(initialConfig);
         setConfigError(null);
         setIsConfigLoading(false);
         return Promise.resolve(initialConfig);
@@ -276,6 +286,8 @@ const LayoutBridge = ({
 
       const storage = storageRef.current;
       if (!storage) {
+        hasHydratedAttributesRef.current = true;
+        syncDocumentAttributes(layoutConfigRef.current);
         setIsConfigLoading(false);
         return Promise.resolve(layoutConfigRef.current);
       }
@@ -291,12 +303,15 @@ const LayoutBridge = ({
           return layoutConfigRef.current;
         }
 
+        hasHydratedAttributesRef.current = true;
+
         if (raw == null) {
           if (storageKind === 'custom' || isExplicitReload) {
             layoutConfigRef.current = initialConfig;
             savedConfigRef.current = initialConfig;
             setRawLayoutConfig(initialConfig);
             setSavedConfig(initialConfig);
+            syncDocumentAttributes(initialConfig);
             setConfigError(null);
             if (!lockedConfig.colorScheme) {
               applyMantineColorScheme(initialConfig.colorScheme, true);
@@ -304,6 +319,7 @@ const LayoutBridge = ({
             return initialConfig;
           }
 
+          syncDocumentAttributes(layoutConfigRef.current);
           setConfigError(null);
           return layoutConfigRef.current;
         }
@@ -317,6 +333,7 @@ const LayoutBridge = ({
         savedConfigRef.current = hydrated;
         setRawLayoutConfig(hydrated);
         setSavedConfig(hydrated);
+        syncDocumentAttributes(hydrated);
         setConfigError(null);
         if (!lockedConfig.colorScheme) {
           applyMantineColorScheme(hydrated.colorScheme, true);
@@ -326,6 +343,8 @@ const LayoutBridge = ({
 
       const handleLoadError = (error: unknown): LayoutConfig => {
         if (mountedRef.current && loadSeqRef.current === seq) {
+          hasHydratedAttributesRef.current = true;
+          syncDocumentAttributes(layoutConfigRef.current);
           setConfigError(error);
           onStorageErrorRef.current?.(error, 'load');
         }
@@ -366,6 +385,7 @@ const LayoutBridge = ({
       setRawLayoutConfig,
       storageKind,
       storageRef,
+      syncDocumentAttributes,
     ]
   );
 
@@ -506,9 +526,11 @@ const LayoutBridge = ({
         return;
       }
 
+      hasHydratedAttributesRef.current = true;
       userMutationVersionRef.current += 1;
       layoutConfigRef.current = next;
       setRawLayoutConfig(next);
+      syncDocumentAttributes(next);
       setConfigError(null);
 
       if (next.colorScheme !== prev.colorScheme && !lockedConfig.colorScheme) {
@@ -527,6 +549,7 @@ const LayoutBridge = ({
       isConfigFullyLocked,
       lockedConfig,
       setRawLayoutConfig,
+      syncDocumentAttributes,
     ]
   );
 
