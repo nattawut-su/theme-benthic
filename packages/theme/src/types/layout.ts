@@ -33,10 +33,36 @@ export type LayoutConfig = {
   radius: BenthicRadius;
 };
 
+export type LayoutConfigKey = keyof LayoutConfig;
+export type LockedLayoutConfig = Record<LayoutConfigKey, boolean>;
+export type ConfigLockedOption = boolean | Partial<LockedLayoutConfig>;
+export type ConfigSaveMode = 'auto' | 'manual';
+export type ConfigStorageOperation = 'load' | 'save' | 'remove';
+
+export interface BenthicConfigStorage {
+  load: () =>
+    | Partial<LayoutConfig>
+    | null
+    | undefined
+    | Promise<Partial<LayoutConfig> | null | undefined>;
+  save: (config: LayoutConfig) => void | Promise<void>;
+  remove?: (defaultConfig: LayoutConfig) => void | Promise<void>;
+}
+
 export interface LayoutContextProps {
   layoutConfig: LayoutConfig;
   setLayoutConfig: Dispatch<SetStateAction<LayoutConfig>>;
-  resetLayoutConfig: () => void;
+  resetLayoutConfig: () => Promise<boolean>;
+  saveLayoutConfig: () => Promise<boolean>;
+  discardLayoutConfig: () => void;
+  reloadLayoutConfig: () => Promise<LayoutConfig>;
+  configSaveMode: ConfigSaveMode;
+  lockedConfig: Readonly<LockedLayoutConfig>;
+  isConfigFullyLocked: boolean;
+  hasUnsavedConfig: boolean;
+  isConfigLoading: boolean;
+  isConfigSaving: boolean;
+  configError: unknown;
   layoutState: LayoutState;
   setLayoutState: Dispatch<SetStateAction<LayoutState>>;
   onMenuToggle: () => void;
@@ -81,7 +107,7 @@ export interface MenuModel {
 
 export interface AppMenuItem extends MenuModel {
   items?: AppMenuItem[];
-  badge?: 'UPDATED' | 'NEW' | string;
+  badge?: string;
   badgeColor?: string;
   class?: string;
   preventExact?: boolean;
@@ -119,6 +145,12 @@ export interface BenthicProviderProps {
   children: ReactNode;
   defaultConfig?: Partial<LayoutConfig>;
   storageKey?: string;
+  configStorage?: BenthicConfigStorage | null;
+  configSaveMode?: ConfigSaveMode;
+  configLocked?: ConfigLockedOption;
+  onConfigChange?: (config: LayoutConfig) => void;
+  onConfigReset?: (config: LayoutConfig) => void;
+  onStorageError?: (error: unknown, operation: ConfigStorageOperation) => void;
   notificationsProps?: NotificationsProps;
   themeOverrides?: MantineThemeOverride;
 }

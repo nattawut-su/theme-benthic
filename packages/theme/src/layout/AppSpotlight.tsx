@@ -14,6 +14,8 @@ import type { AppMenuItem } from '@/types/layout';
 export interface AppSpotlightProps {
   menuModel?: AppMenuItem[];
   extraActions?: (SpotlightActionData | SpotlightActionGroupData)[];
+  showConfigAction?: boolean;
+  showColorSchemeAction?: boolean;
 }
 
 function flattenMenuItems(
@@ -82,52 +84,70 @@ function buildMenuSpotlightGroups(
   return groups;
 }
 
-const AppSpotlight = ({ menuModel, extraActions }: AppSpotlightProps) => {
+const AppSpotlight = ({
+  menuModel,
+  extraActions,
+  showConfigAction = true,
+  showColorSchemeAction = true,
+}: AppSpotlightProps) => {
   const { navigate } = useRouting();
-  const { layoutConfig, setLayoutConfig, openConfigSidebar } = useContext(LayoutContext);
+  const { layoutConfig, setLayoutConfig, lockedConfig, isConfigFullyLocked, openConfigSidebar } =
+    useContext(LayoutContext);
 
   const actions = useMemo<(SpotlightActionData | SpotlightActionGroupData)[]>(() => {
     const groups: (SpotlightActionData | SpotlightActionGroupData)[] = [
       ...buildMenuSpotlightGroups(menuModel, navigate),
     ];
 
-    groups.push({
-      group: 'Theme & Workspace',
-      actions: [
-        {
-          id: 'action-toggle-color-scheme',
-          label: layoutConfig.colorScheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-          description: 'Toggle between light and dark color schemes',
-          leftSection: layoutConfig.colorScheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />,
-          onClick: () =>
-            setLayoutConfig((prev) => ({
-              ...prev,
-              colorScheme: prev.colorScheme === 'dark' ? 'light' : 'dark',
-            })),
-        },
-        {
-          id: 'action-toggle-topbar',
-          label:
-            layoutConfig.topbarStyle === 'brand'
-              ? 'Use Neutral Surface Topbar'
-              : 'Use Brand Colored Topbar',
-          description: 'Switch topbar appearance between brand and surface',
-          leftSection: <PanelLeft size={16} />,
-          onClick: () =>
-            setLayoutConfig((prev) => ({
-              ...prev,
-              topbarStyle: prev.topbarStyle === 'brand' ? 'surface' : 'brand',
-            })),
-        },
-        {
-          id: 'action-open-config',
-          label: 'Open Theme Configurator',
-          description: 'Customize preset, radius, scale, and menu type',
-          leftSection: <Settings size={16} />,
-          onClick: openConfigSidebar,
-        },
-      ],
-    });
+    const themeActions: SpotlightActionData[] = [];
+
+    if (showColorSchemeAction && !lockedConfig.colorScheme) {
+      themeActions.push({
+        id: 'action-toggle-color-scheme',
+        label: layoutConfig.colorScheme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+        description: 'Toggle between light and dark color schemes',
+        leftSection: layoutConfig.colorScheme === 'dark' ? <Sun size={16} /> : <Moon size={16} />,
+        onClick: () =>
+          setLayoutConfig((prev) => ({
+            ...prev,
+            colorScheme: prev.colorScheme === 'dark' ? 'light' : 'dark',
+          })),
+      });
+    }
+
+    if (showConfigAction && !lockedConfig.topbarStyle) {
+      themeActions.push({
+        id: 'action-toggle-topbar',
+        label:
+          layoutConfig.topbarStyle === 'brand'
+            ? 'Use Neutral Surface Topbar'
+            : 'Use Brand Colored Topbar',
+        description: 'Switch topbar appearance between brand and surface',
+        leftSection: <PanelLeft size={16} />,
+        onClick: () =>
+          setLayoutConfig((prev) => ({
+            ...prev,
+            topbarStyle: prev.topbarStyle === 'brand' ? 'surface' : 'brand',
+          })),
+      });
+    }
+
+    if (showConfigAction && !isConfigFullyLocked) {
+      themeActions.push({
+        id: 'action-open-config',
+        label: 'Open Theme Configurator',
+        description: 'Customize preset, radius, scale, and menu type',
+        leftSection: <Settings size={16} />,
+        onClick: openConfigSidebar,
+      });
+    }
+
+    if (themeActions.length > 0) {
+      groups.push({
+        group: 'Theme & Workspace',
+        actions: themeActions,
+      });
+    }
 
     if (extraActions && extraActions.length > 0) {
       groups.push(...extraActions);
@@ -138,6 +158,11 @@ const AppSpotlight = ({ menuModel, extraActions }: AppSpotlightProps) => {
     menuModel,
     extraActions,
     navigate,
+    showConfigAction,
+    showColorSchemeAction,
+    lockedConfig.colorScheme,
+    lockedConfig.topbarStyle,
+    isConfigFullyLocked,
     layoutConfig.colorScheme,
     layoutConfig.topbarStyle,
     setLayoutConfig,

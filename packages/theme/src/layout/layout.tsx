@@ -39,7 +39,8 @@ const Layout = ({
   showColorSchemeToggle = true,
 }: LayoutProps) => {
   const { pathname } = useRouting();
-  const { layoutConfig, layoutState, setLayoutState } = useContext(LayoutContext);
+  const { layoutConfig, isConfigFullyLocked, layoutState, setLayoutState } =
+    useContext(LayoutContext);
 
   const closeMenus = useCallback(() => {
     setLayoutState((prev: LayoutState) => ({
@@ -130,8 +131,15 @@ const Layout = ({
         </Drawer>
       )}
 
-      {showConfigButton && <AppConfig />}
-      {enableSpotlight && <AppSpotlight menuModel={menuModel} extraActions={spotlightActions} />}
+      {showConfigButton && !isConfigFullyLocked && <AppConfig />}
+      {enableSpotlight && (
+        <AppSpotlight
+          menuModel={menuModel}
+          extraActions={spotlightActions}
+          showConfigAction={showConfigButton}
+          showColorSchemeAction={showColorSchemeToggle}
+        />
+      )}
     </>
   );
 };

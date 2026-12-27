@@ -215,3 +215,36 @@
 
 ### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
 - หากต้องการอัปเดตข้อความตัวอย่างในหน้า Showcase (`/landing`, `/uikit/panel`, `/documentation`) จาก "3 sidebar modes" เป็น "6 menu types" สามารถทำเพิ่มในรอบถัดไปได้
+
+
+---
+
+## 2026-12-27 — เพิ่มช่องทาง Backend Persistence (`configStorage`), โหมด Manual Save ใน `AppConfig` และระบบ Theme Lock (`configLocked`) ใน `@nack/theme-benthic`
+
+### ขอบเขตและเป้าหมาย
+- เพิ่มช่องทางอย่างเป็นทางการสำหรับโหลดและบันทึก `LayoutConfig` กับ Backend API (เช่น Java Spring Boot / Quarkus REST API) หรือปิด `localStorage` ทั้งใน React + Vite และ Next.js App Router (`@nack/theme-benthic`, `@nack/theme-benthic/next`, `@nack/theme-benthic/server`)
+- เพิ่มโหมดปุ่ม Save แบบ opt-in (`configSaveMode="manual"`) ใน `AppConfig` พร้อม `Discard`, `Reset to Defaults` และจุดแจ้งเตือน `Indicator` บน `AppTopbar`
+- เพิ่มระบบ Theme Lock (`configLocked`) ทั้งแบบล็อก 1 ธีมตายตัวและล็อกรายหัวข้อ พร้อมปิดจุดรั่วการตั้งค่าใน `AppSpotlight` (`Ctrl+K` / `/`), `AppTopbar` และ `MantineProvider` (`forceColorScheme`)
+- ปรับแก้ SonarQube diagnostics (`typescript:S7776`, `typescript:S6571`, `typescript:S7763`, `sonarjs/cognitive-complexity`, `sonarjs/no-nested-conditional`, `sonarjs/no-duplicated-branches`) และขยายชุดทดสอบ Vitest
+
+### การตัดสินใจที่ได้รับอนุมัติจากผู้ใช้
+- **Persistence API & Callbacks**: รองรับทั้ง `configStorage?: BenthicConfigStorage | null` (`load` / `save` / `remove?` แบบ sync หรือ async) + `onConfigChange` / `onConfigReset` / `onStorageError` (ยิงหลังบันทึก/รีเซ็ตสำเร็จเท่านั้น) + `reloadLayoutConfig()`; หากไม่ได้กำหนด `remove` ให้ `resetLayoutConfig()` fallback ไปเรียก `save(initialConfig)`
+- **Manual Save Mode (`configSaveMode="manual"`)**: แยก 3 ปุ่มใน `AppConfig` (`Save Changes`, `Discard`, `Reset to Defaults`) พร้อมข้อความ `Unsaved changes` และ error alert; ปุ่ม Topbar/Spotlight ทำงานเป็น draft ร่วมกับจุด `Indicator` บนปุ่มเฟือง Topbar และคง Live Preview เมื่อปิด Drawer
+- **Theme Lock (`configLocked`)**: รองรับทั้ง `configLocked={true}` (ล็อกทุกหัวข้อ ไม่แตะ storage, ส่ง `forceColorScheme` ให้ Mantine, ซ่อนปุ่ม/คำสั่งทั้งหมด) และ `configLocked={{ theme: true, ... }}` (ล็อกรายหัวข้อ ซ่อนเฉพาะส่วนที่ล็อก) พร้อมปิดจุดรั่ว `AppSpotlight` เมื่อ `<Layout showConfigButton={false} showColorSchemeToggle={false} />`
+- **Risk Mitigations**: ใช้ Serial Coalescing Queue + Sync Fast-Path (กัน out-of-order `PUT` โหมด `auto` โดยรักษา sync behavior ของ `localStorage`), เก็บ `configStorage` ใน `useRef` + auto-load เมื่อ mount หรือ `storageKey` เปลี่ยน, Pessimistic Reset (คง UI เดิมหาก `remove()`/`save()` ล้มเหลว), committed-only `benthic-color-scheme` cache + multi-user `null` reset, stable `colorSchemeManager` ref, และ expose `isConfigLoading`
+- **ขอบเขตและบันทึก**: แก้เฉพาะ `packages/theme` (ไม่แตะ `apps/showcase` หรือไฟล์ config/lockfile) และได้รับอนุมัติบันทึก Session Log + commit
+
+### ไฟล์ที่สร้างและแก้ไข
+- **Theme Package (`packages/theme`)**:
+  - สร้างใหม่: `src/config/storage.ts`
+  - แก้ไข: `src/types/layout.ts`, `src/theme/presets.ts`, `src/layout/context/layoutcontext.tsx`, `src/layout/AppConfig.tsx`, `src/layout/AppTopbar.tsx`, `src/layout/AppSpotlight.tsx`, `src/layout/layout.tsx`, `src/index.ts`, `src/server.ts`, `src/__tests__/provider.test.tsx`, `src/__tests__/layout.test.tsx`, `README.md`
+- **Context**: `ai-contexts/session-log/README.md`, `ai-contexts/session-log/session-2026-W52.md`
+
+### ผลการตรวจสอบจริง
+- **Unit & Integration Tests (`pnpm test`)**: ผ่าน **4/4 files, 31/31 tests** (เพิ่มขึ้นจาก 17 tests ครอบคลุม async `configStorage`, inline storage stability, `storageKey` reload, coalescing queue, multi-user `null` reset, manual save/discard/retry, pessimistic reset failure, `configStorage={null}`, mount race, full/partial `configLocked`, Topbar indicator และ Spotlight filtering)
+- **Lint & Typecheck (`pnpm lint`)**: ผ่าน **0 errors, 0 warnings** (`tsc --noEmit && eslint .` ใน `packages/theme` และ `eslint .` ใน `apps/showcase`) รวมการแก้ Sonar rules `typescript:S7776` (`ReadonlySet`), `typescript:S6571` และ `typescript:S7763` (`export ... from`)
+- **Build & RSC Check (`pnpm build`, `pnpm build:theme`)**: ผ่านครบทั้ง `@nack/theme-benthic` (`index`, `next`, `server` + styles) และ `@nack/showcase` (36/36 routes); ตรวจ `dist/server.js` และ `dist/server.cjs` แล้วไม่มี `"use client"`
+- **Browser MCP Visual Check & Human Acceptance (`HUMAN_ACCEPTED`)**: `NOT_VERIFIED`
+
+### ประเด็นที่ค้างไว้ (TODO / ขั้นตอนถัดไป)
+- ทดสอบหน้าจอจริงบนเบราว์เซอร์สำหรับ `configSaveMode="manual"` (Save / Discard / Topbar indicator) และ `configLocked` (full / partial) เมื่อนำไปเชื่อมต่อกับแอปจริงหรือ Showcase

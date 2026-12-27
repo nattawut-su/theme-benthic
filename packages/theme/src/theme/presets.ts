@@ -1,5 +1,7 @@
 import { createTheme, type MantineColorsTuple, type MantineThemeOverride } from '@mantine/core';
-import type { BenthicRadius, LayoutConfig, ThemePreset } from '@/types/layout';
+import type { BenthicRadius, ThemePreset } from '@/types/layout';
+
+export { DEFAULT_LAYOUT_CONFIG } from '../config/storage';
 
 /**
  * Custom 10-shade deep-sea Benthic OKLCH color tuple (Deep Abyssal Blue-Teal).
@@ -69,15 +71,6 @@ export const BENTHIC_THEME_PRESETS: ThemePresetMeta[] = [
     primaryColor: '#e64980',
   },
 ];
-
-export const DEFAULT_LAYOUT_CONFIG: LayoutConfig = {
-  menuMode: 'static',
-  colorScheme: 'light',
-  theme: 'benthic',
-  topbarStyle: 'brand',
-  scale: 14,
-  radius: 'md',
-};
 
 export interface CreateBenthicThemeOptions {
   preset?: ThemePreset;

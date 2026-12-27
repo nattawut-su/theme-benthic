@@ -22,6 +22,17 @@ export {
 } from './layout/context/layoutcontext';
 export { MenuContext, MenuProvider } from './layout/context/menucontext';
 
+// Config Persistence & Locking Helpers
+export {
+  DEFAULT_STORAGE_KEY,
+  applyLockedConfig,
+  areLayoutConfigsEqual,
+  createLocalStorageConfigStorage,
+  isFullyLockedConfig,
+  normalizeLayoutConfig,
+  resolveLockedConfig,
+} from './config/storage';
+
 // Theme Presets & Utilities
 export {
   BENTHIC_COLOR_TUPLE,
@@ -39,16 +50,22 @@ export type {
   AppMenuItem,
   AppMenuItemProps,
   AppTopbarProps,
+  BenthicConfigStorage,
   BenthicProviderProps,
   BenthicRadius,
   ChildContainerProps,
   ColorScheme,
   CommandProps,
+  ConfigLockedOption,
+  ConfigSaveMode,
+  ConfigStorageOperation,
   HorizontalMenuVariant,
   LayoutConfig,
+  LayoutConfigKey,
   LayoutContextProps,
   LayoutProps,
   LayoutState,
+  LockedLayoutConfig,
   MenuContextProps,
   MenuMode,
   MenuModel,

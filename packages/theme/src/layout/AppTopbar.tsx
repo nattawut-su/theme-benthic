@@ -6,6 +6,7 @@ import {
   ActionIcon,
   Box,
   Group,
+  Indicator,
   Kbd,
   Menu,
   Text,
@@ -28,11 +29,23 @@ const AppTopbar = ({
   showColorSchemeToggle = true,
   showConfigButton = true,
 }: AppTopbarProps) => {
-  const { layoutConfig, setLayoutConfig, onMenuToggle, openConfigSidebar } = useContext(LayoutContext);
+  const {
+    layoutConfig,
+    setLayoutConfig,
+    configSaveMode,
+    lockedConfig,
+    isConfigFullyLocked,
+    hasUnsavedConfig,
+    onMenuToggle,
+    openConfigSidebar,
+  } = useContext(LayoutContext);
   const computedColorScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const isDark = computedColorScheme === 'dark';
   const hideDesktopToggle =
     layoutConfig.menuMode === 'horizontal' || layoutConfig.menuMode === 'inline';
+  const canToggleColorScheme = showColorSchemeToggle && !lockedConfig.colorScheme;
+  const canOpenConfig = showConfigButton && !isConfigFullyLocked;
+  const showUnsavedIndicator = configSaveMode === 'manual' && hasUnsavedConfig;
 
   const toggleColorScheme = () => {
     setLayoutConfig((prev) => ({
@@ -135,7 +148,7 @@ const AppTopbar = ({
         <Group gap="xs" wrap="nowrap" visibleFrom="md">
           {topbarActions}
 
-          {showColorSchemeToggle && (
+          {canToggleColorScheme && (
             <Tooltip label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} openDelay={300}>
               <ActionIcon
                 variant="subtle"
@@ -151,49 +164,64 @@ const AppTopbar = ({
 
           {userMenu}
 
-          {showConfigButton && (
-            <Tooltip label="Theme Configurator" openDelay={300}>
-              <ActionIcon
-                variant="subtle"
-                size="lg"
-                aria-label="Open theme configurator"
-                onClick={openConfigSidebar}
-                className="benthic-topbar-btn"
+          {canOpenConfig && (
+            <Tooltip
+              label={showUnsavedIndicator ? 'Theme Configurator (unsaved changes)' : 'Theme Configurator'}
+              openDelay={300}
+            >
+              <Indicator
+                color="red"
+                size={8}
+                offset={4}
+                disabled={!showUnsavedIndicator}
+                data-unsaved-indicator={showUnsavedIndicator ? 'true' : undefined}
               >
-                <Settings size={18} />
-              </ActionIcon>
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label="Open theme configurator"
+                  onClick={openConfigSidebar}
+                  className="benthic-topbar-btn"
+                >
+                  <Settings size={18} />
+                </ActionIcon>
+              </Indicator>
             </Tooltip>
           )}
         </Group>
 
-        <Menu position="bottom-end" shadow="md" width={200}>
-          <Menu.Target>
-            <ActionIcon
-              variant="subtle"
-              size="lg"
-              aria-label="More actions"
-              className="benthic-topbar-btn"
-              hiddenFrom="md"
-            >
-              <MoreVertical size={18} />
-            </ActionIcon>
-          </Menu.Target>
-          <Menu.Dropdown>
-            {showColorSchemeToggle && (
-              <Menu.Item
-                leftSection={isDark ? <Sun size={15} /> : <Moon size={15} />}
-                onClick={toggleColorScheme}
-              >
-                {isDark ? 'Light Mode' : 'Dark Mode'}
-              </Menu.Item>
-            )}
-            {showConfigButton && (
-              <Menu.Item leftSection={<Settings size={15} />} onClick={openConfigSidebar}>
-                Theme Configurator
-              </Menu.Item>
-            )}
-          </Menu.Dropdown>
-        </Menu>
+        {(canToggleColorScheme || canOpenConfig) && (
+          <Menu position="bottom-end" shadow="md" width={200}>
+            <Menu.Target>
+              <Indicator color="red" size={8} offset={4} disabled={!showUnsavedIndicator}>
+                <ActionIcon
+                  variant="subtle"
+                  size="lg"
+                  aria-label="More actions"
+                  className="benthic-topbar-btn"
+                  hiddenFrom="md"
+                >
+                  <MoreVertical size={18} />
+                </ActionIcon>
+              </Indicator>
+            </Menu.Target>
+            <Menu.Dropdown>
+              {canToggleColorScheme && (
+                <Menu.Item
+                  leftSection={isDark ? <Sun size={15} /> : <Moon size={15} />}
+                  onClick={toggleColorScheme}
+                >
+                  {isDark ? 'Light Mode' : 'Dark Mode'}
+                </Menu.Item>
+              )}
+              {canOpenConfig && (
+                <Menu.Item leftSection={<Settings size={15} />} onClick={openConfigSidebar}>
+                  {showUnsavedIndicator ? 'Theme Configurator •' : 'Theme Configurator'}
+                </Menu.Item>
+              )}
+            </Menu.Dropdown>
+          </Menu>
+        )}
       </Group>
     </Group>
   );

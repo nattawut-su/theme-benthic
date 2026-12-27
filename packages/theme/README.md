@@ -33,7 +33,7 @@ Import Mantine UI components, hooks, notifications, modals, spotlight, charts, a
 | --- | --- |
 | `@nack/theme-benthic` | Layout Shell (`Layout`, `AppTopbar`, `AppHorizontalMenu`, `AppSidebar`, `AppMenu`, `AppFooter`, `AppConfig`, `AppSpotlight`), `BenthicProvider`, Theme Presets, Routing helpers, and `cn` |
 | `@nack/theme-benthic/next` | Next.js App Router version of `BenthicProvider` |
-| `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, and `mantineHtmlProps` (no `"use client"`) |
+| `@nack/theme-benthic/server` | RSC-safe `BenthicColorSchemeScript`, `BENTHIC_COLOR_SCHEME_KEY`, `mantineHtmlProps`, `DEFAULT_LAYOUT_CONFIG`, and `normalizeLayoutConfig` (no `"use client"`) |
 | `@nack/theme-benthic/styles.css` | Standard layered CSS + Mantine `styles.layer.css` (`core`, `notifications`, `spotlight`) + Benthic tokens (works with or without Tailwind) |
 | `@nack/theme-benthic/tailwind.css` | Opt-in Tailwind CSS v4 `@theme inline` + `@custom-variant dark` bridge |
 
@@ -182,6 +182,113 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
     <Layout menuModel={menuModel} brandName="BENTHIC" enableSpotlight>
       {children}
     </Layout>
+  );
+}
+```
+
+## Backend Persistence & Manual Save Mode
+
+By default, `BenthicProvider` persists `LayoutConfig` to `window.localStorage` under `benthic-layout-config` (`configSaveMode="auto"`). To persist user preferences to a backend API (e.g. Java Spring Boot / Quarkus REST API) or disable browser storage, pass `configStorage`, `configSaveMode`, and lifecycle callbacks:
+
+- `configStorage?: BenthicConfigStorage | null` — pluggable sync/async `{ load, save, remove? }` adapter. Pass `null` to disable storage completely (no `localStorage` reads/writes). When `remove` is omitted, `resetLayoutConfig()` falls back to `save(defaultConfig)`.
+- `configSaveMode?: 'auto' | 'manual'` — `'auto'` (default) saves on every change via a serial coalescing queue (preventing out-of-order `PUT` races); `'manual'` previews changes live and waits for `saveLayoutConfig()` or the **Save Changes** button in `AppConfig` (with **Discard**, **Reset to Defaults**, and an unsaved indicator dot on `AppTopbar`).
+- `onConfigChange`, `onConfigReset`, `onStorageError` — callbacks fired only after persistence succeeds (or fails).
+- `useLayout()` exposes `saveLayoutConfig()`, `discardLayoutConfig()`, `reloadLayoutConfig()`, `hasUnsavedConfig`, `isConfigLoading`, `isConfigSaving`, and `configError`. Changing `storageKey` (e.g. `storageKey={`user-${userId}`}`) or calling `reloadLayoutConfig()` re-fetches from `configStorage.load()` after login.
+
+```tsx
+'use client';
+
+import { useMemo } from 'react';
+import { notifications } from '@mantine/notifications';
+import { BenthicProvider } from '@nack/theme-benthic/next'; // or '@nack/theme-benthic' in Vite
+import type { BenthicConfigStorage } from '@nack/theme-benthic';
+
+export function AppProviders({
+  userId,
+  children,
+}: {
+  userId?: string;
+  children: React.ReactNode;
+}) {
+  const javaStorage = useMemo<BenthicConfigStorage>(
+    () => ({
+      async load() {
+        const res = await fetch('/api/v1/user/theme-config', { credentials: 'include' });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      },
+      async save(config) {
+        const res = await fetch('/api/v1/user/theme-config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(config),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      },
+      async remove() {
+        const res = await fetch('/api/v1/user/theme-config', {
+          method: 'DELETE',
+          credentials: 'include',
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      },
+    }),
+    []
+  );
+
+  return (
+    <BenthicProvider
+      storageKey={userId ? `user-${userId}` : 'guest'}
+      configStorage={javaStorage}
+      configSaveMode="manual"
+      onConfigChange={() =>
+        notifications.show({ title: 'Saved', message: 'Theme settings saved to server' })
+      }
+      onStorageError={(_error, operation) =>
+        notifications.show({
+          color: 'red',
+          title: 'Sync failed',
+          message: `Could not ${operation} theme settings`,
+        })
+      }
+    >
+      {children}
+    </BenthicProvider>
+  );
+}
+```
+
+For Next.js SSR (preventing initial layout shift), load user settings in your Server Component `app/layout.tsx`, sanitize with `normalizeLayoutConfig` from `@nack/theme-benthic/server`, and pass them as `defaultConfig` (optionally with `configStorage={null}` + `onConfigChange`/`onConfigReset` when server-driven).
+
+## Single-Theme & Locked Configuration (`configLocked`)
+
+Use `configLocked` on `BenthicProvider` when your app must enforce a single corporate theme or restrict specific fields:
+
+- **Full lock (`configLocked` / `configLocked={true}`)**: locks all 6 fields to `defaultConfig`, skips `localStorage` and `configStorage`, enforces Mantine `forceColorScheme` (for `'light'` / `'dark'`), and hides configurator/color-scheme controls across `AppTopbar`, `AppConfig`, and `AppSpotlight` (`Ctrl+K`).
+- **Partial lock (`configLocked={{ theme: true, topbarStyle: true }}`)**: pins only the locked fields to `defaultConfig` and hides their controls in `AppConfig` / `AppTopbar` / `AppSpotlight`, while unlocked fields remain customizable and persistable.
+
+```tsx
+// Next.js Root app/layout.tsx (Single fixed light theme)
+import { BenthicColorSchemeScript, mantineHtmlProps } from '@nack/theme-benthic/server';
+import { BenthicProvider } from '@nack/theme-benthic/next';
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" {...mantineHtmlProps}>
+      <head>
+        <BenthicColorSchemeScript forceColorScheme="light" />
+      </head>
+      <body>
+        <BenthicProvider
+          defaultConfig={{ theme: 'indigo', colorScheme: 'light', menuMode: 'static', topbarStyle: 'brand' }}
+          configLocked
+        >
+          {children}
+        </BenthicProvider>
+      </body>
+    </html>
   );
 }
 ```
